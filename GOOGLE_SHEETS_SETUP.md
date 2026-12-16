@@ -83,3 +83,18 @@
 - 官網不會接收或記錄購物訂單。
 - iOPEN Mall 訂單不會自動同步扣減這份 Google 試算表的 Products 庫存；請依實際庫存自行更新試算表。
 - Apps Script 中保留的訂單 API 不再由目前官網呼叫。
+
+
+## H. 設定每項商品自己的 iOPEN Mall 網址
+
+官網商品卡不再直接連到整個 iOPEN Mall 賣場首頁。每項商品會依 Products 工作表的 `mallUrl` 欄位，前往該商品自己的 iOPEN Mall 商品頁。
+
+1. 開啟原本的 Apps Script 專案。
+2. 將 GitHub 最新版 `apps-script/Code.gs` 完整貼上並儲存。
+3. 在 Apps Script 函式清單選擇 `logProductManagementUrl`，按「執行」。
+4. 開啟「執行記錄」，複製「商品管理工作表」網址並打開。
+5. 在 Products 工作表最右側找到 `mallUrl` 欄。第一次讀取新版商品 API 時，若原本沒有此欄，會自動新增。
+6. 每一列商品在 mallUrl 欄填入該商品的完整 iOPEN Mall 商品網址，例如從該商品頁瀏覽器網址列複製的網址。不要填整個賣場首頁網址。
+7. 回到官網重新整理，該商品卡片就會顯示「前往此商品 iOPEN Mall 頁面」按鈕。
+
+如果剛更新 Apps Script，請按「部署」→「管理部署作業」→ 鉛筆編輯 → 版本選「新增版本」→「部署」。沿用原本的 /exec 網址。
