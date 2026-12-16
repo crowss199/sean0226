@@ -4,17 +4,20 @@
 風格：黑白日系極簡  
 部署平台：GitHub Pages  
 商品資料與庫存：Google 試算表 + Apps Script  
-購買方式：導向 iOPEN Mall 官方賣場
+購買方式：各商品分別連結至自己的 iOPEN Mall 商品頁
 
 ## 網站功能
 - 商品分類、商品搜尋
-- 由 Google 試算表 Products 工作表讀取商品、價格與官網庫存
-- 每項商品卡片提供 iOPEN Mall 選購連結
-- 頁首、商品區及頁尾均提供 iOPEN Mall 官方賣場入口
+- 由 Google 試算表 Products 工作表讀取商品、價格、官網庫存及個別賣場網址
+- 每項商品卡片只連結到該商品自己的 iOPEN Mall 網址
+- 若商品尚未填入 mallUrl，商品卡顯示「賣場網址尚未設定」，不會導向整個賣場首頁
 - 已移除官網購物車、結帳表單及官網訂單功能
 - 不包含門市銷售、7-ELEVEN 賣貨便或官網金流
 
-iOPEN Mall 官方賣場：https://mall.iopenmall.tw/000967/
+## 商品管理
+在 Google 試算表的 Products 工作表，最後新增的 `mallUrl` 欄填入個別商品網址，例如 `https://mall.iopenmall.tw/000967/商品頁路徑`。Apps Script 讀取商品時會自動補上缺少的 mallUrl 欄位。
+
+可在 Apps Script 編輯器執行 `logProductManagementUrl()`，再從執行記錄複製 Products 商品管理工作表網址。
 
 ## GitHub Pages
 Repository Settings → Pages → Deploy from a branch → main → /(root) → Save。
@@ -22,7 +25,4 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 官網：https://crowss199.github.io/sean0226/
 
 ## 商品資料同步
-網站從 `apps-script/Code.gs` 的 `doGet?action=products` 讀取 Products 工作表。請在 `index.html` 的 `CONFIG.apiUrl` 保留目前 Apps Script /exec 網址。
-完整試算表設定請看 [Google 試算表串接設定](GOOGLE_SHEETS_SETUP.md)。
-
-注意：目前官網只展示商品資訊，顧客點選商品卡上的 iOPEN Mall 圖示後，會前往官方賣場完成購買。官網不再收集訂單，也不會因 iOPEN Mall 的訂單自動扣減這份 Google 試算表庫存；如需反映最新庫存，請在 Products 工作表自行更新。
+網站從 `apps-script/Code.gs` 的 `doGet?action=products` 讀取 Products 工作表。請保留 `index.html` 的 Apps Script `CONFIG.apiUrl`。
