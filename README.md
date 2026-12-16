@@ -8,6 +8,7 @@
 
 ## 網站功能
 - 商品分類、商品搜尋
+- 每項商品最多可設定 6 張圖片，點擊商品圖片可開啟相簿、切換照片或點選縮圖
 - 由 Google 試算表 Products 工作表讀取商品、價格、官網庫存及個別賣場網址
 - 每項商品卡片只連結到該商品自己的 iOPEN Mall 網址（支援 mall.iopenmall.tw 原始網址及 17url.cc 短網址）
 - 若商品尚未填入 mallUrl，商品卡顯示「賣場網址尚未設定」，不會導向整個賣場首頁
@@ -18,6 +19,8 @@
 在 Google 試算表的 Products 工作表，最後新增的 `mallUrl` 欄填入個別商品網址，例如 `https://mall.iopenmall.tw/000967/商品頁路徑`。Apps Script 讀取商品時會自動補上缺少的 mallUrl 欄位。
 
 可在 Apps Script 編輯器執行 `logProductManagementUrl()`，再從執行記錄複製 Products 商品管理工作表網址。
+
+商品圖片可依序填入 `image`、`image2`、`image3`、`image4`、`image5`、`image6`，每欄放一張可公開讀取的圖片網址。新版 Apps Script 會自動補上缺少的圖片欄位。
 
 ## GitHub Pages
 Repository Settings → Pages → Deploy from a branch → main → /(root) → Save。
