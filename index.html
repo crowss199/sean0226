@@ -7,112 +7,167 @@
 <title>雲樹文具工作室</title>
 <style>
 :root{--ink:#171717;--muted:#777;--line:#e8e5df;--paper:#faf9f6;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
 .top{padding:12px 5vw;border-bottom:1px solid var(--line);font-size:12px;color:#555;display:flex;justify-content:space-between;gap:12px}
 header{padding:24px 5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5}
-.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:3px}.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:3px;color:var(--muted);margin-top:5px}
-nav{display:flex;gap:28px;font-size:13px}nav a:hover{opacity:.55}.cart{border:1px solid var(--ink);padding:10px 15px;background:transparent;cursor:pointer;font-size:13px}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:3px}
+.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:3px;color:var(--muted);margin-top:5px}
+nav{display:flex;gap:28px;font-size:13px}
+nav a:hover{opacity:.55}
+.mall-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--ink);padding:11px 16px;background:var(--ink);color:#fff;font-size:12px;letter-spacing:1px;transition:background .2s,color .2s}
+.mall-link:hover{background:transparent;color:var(--ink)}
+.mall-link svg{width:17px;height:17px;flex:0 0 auto}
+.mall-link.outline{background:transparent;color:var(--ink)}
+.mall-link.outline:hover{background:var(--ink);color:#fff}
 .hero{padding:90px 8vw 100px;min-height:440px;display:flex;align-items:center;justify-content:space-between;gap:35px;background:#efede7}
-.hero-copy{max-width:520px}.eyebrow{font-size:11px;letter-spacing:4px;color:#777}.hero h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(38px,6vw,68px);font-weight:400;line-height:1.25;letter-spacing:3px;margin:20px 0}.hero p{color:#666;line-height:2;font-size:14px}.cta{display:inline-block;background:var(--ink);color:white;padding:14px 25px;font-size:12px;letter-spacing:2px;margin-top:22px}
-.hero-art{width:min(36vw,390px);height:270px;background:#dedbd3;display:flex;align-items:center;justify-content:center;position:relative}.hero-art:before{content:"";width:150px;height:190px;border:1px solid #777;transform:rotate(-8deg);position:absolute}.hero-art span{font-family:Georgia,serif;font-size:22px;letter-spacing:5px;color:#555}
-section{padding:70px 7vw}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}.section-head h2{font-family:Georgia,"Noto Serif TC",serif;font-weight:400;font-size:30px;margin:8px 0}.section-head p{font-size:12px;color:var(--muted)}
-.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:25px}.tools input{padding:12px 14px;border:1px solid var(--line);background:white;min-width:220px;flex:1}.tools select{padding:12px;border:1px solid var(--line);background:white}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.card{background:white;border:1px solid var(--line)}.product-pic{height:190px;background:#f0eee9;display:flex;align-items:center;justify-content:center;color:#777;font-family:Georgia,serif;font-size:17px;letter-spacing:2px}.card-body{padding:17px}.card h3{font-size:14px;font-weight:500;margin:0 0 8px}.meta{font-size:11px;color:#999}.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.price{font-size:14px}.add{background:var(--ink);color:white;border:0;padding:9px 12px;font-size:11px;cursor:pointer}.add:disabled{background:#aaa;cursor:not-allowed}
-.about{background:#eeece6;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}.about h2{font-family:Georgia,serif;font-weight:400;font-size:34px}.about p{font-size:13px;color:#666;line-height:2.1}
-footer{padding:35px 7vw;background:#171717;color:#eee;display:flex;justify-content:space-between;gap:20px;font-size:12px}.footer-muted{color:#aaa}
-.drawer{position:fixed;inset:0;background:#0007;z-index:20;display:none}.drawer.open{display:block}.panel{position:absolute;right:0;top:0;height:100%;width:min(440px,100%);background:white;padding:26px;overflow:auto}.panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}.close{border:0;background:none;font-size:24px;cursor:pointer}.cart-item{padding:17px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:8px}.cart-item small{color:#777}.qty{display:flex;align-items:center;gap:10px}.qty button{border:1px solid var(--line);background:white;padding:3px 9px;cursor:pointer}.remove{border:0;background:none;color:#888;text-decoration:underline;font-size:11px;cursor:pointer}.total{display:flex;justify-content:space-between;padding:22px 0;font-weight:bold}.checkout label{display:block;font-size:12px;margin:12px 0 6px}.checkout input,.checkout textarea{width:100%;padding:11px;border:1px solid var(--line)}.checkout textarea{min-height:70px}.submit{width:100%;padding:15px;background:#171717;color:white;border:0;margin-top:18px;cursor:pointer}.hint{color:#888;font-size:11px;line-height:1.7}
+.hero-copy{max-width:520px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:#777}
+.hero h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(38px,6vw,68px);font-weight:400;line-height:1.25;letter-spacing:3px;margin:20px 0}
+.hero p{color:#666;line-height:2;font-size:14px}
+.cta{display:inline-block;background:var(--ink);color:white;padding:14px 25px;font-size:12px;letter-spacing:2px;margin-top:22px}
+.hero-art{width:min(36vw,390px);height:270px;background:#dedbd3;display:flex;align-items:center;justify-content:center;position:relative}
+.hero-art:before{content:"";width:150px;height:190px;border:1px solid #777;transform:rotate(-8deg);position:absolute}
+.hero-art span{font-family:Georgia,serif;font-size:22px;letter-spacing:5px;color:#555}
+section{padding:70px 7vw}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+.section-head h2{font-family:Georgia,"Noto Serif TC",serif;font-weight:400;font-size:30px;margin:8px 0}
+.section-head p{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:25px}
+.tools input{padding:12px 14px;border:1px solid var(--line);background:white;min-width:220px;flex:1}
+.tools select{padding:12px;border:1px solid var(--line);background:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:white;border:1px solid var(--line);display:flex;flex-direction:column}
+.product-pic{height:190px;background:#f0eee9;display:flex;align-items:center;justify-content:center;color:#777;font-family:Georgia,serif;font-size:17px;letter-spacing:2px;overflow:hidden}
+.card-body{padding:17px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:14px;font-weight:500;margin:0 0 8px}
+.meta{font-size:11px;color:#999;line-height:1.8}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:16px}
+.price{font-size:14px}
+.card-mall-link{margin-top:14px;width:100%;padding:10px 12px;font-size:11px}
+.about{background:#eeece6;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.about h2{font-family:Georgia,serif;font-weight:400;font-size:34px}
+.about p{font-size:13px;color:#666;line-height:2.1}
+footer{padding:35px 7vw;background:#171717;color:#eee;display:flex;justify-content:space-between;gap:20px;font-size:12px}
+.footer-muted{color:#aaa}
 .notice{padding:13px 5vw;background:#f2f0ea;text-align:center;font-size:11px;color:#777}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:65px 7vw}.hero-art{width:32vw;height:210px}.about{grid-template-columns:1fr}}
-@media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:none}.hero{min-height:0;padding:55px 7vw 60px}.hero-art{display:none}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}section{padding:55px 5vw}footer{display:block;line-height:2.2}.top{font-size:10px}}
-</style></head>
+@media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:none}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.hero{min-height:0;padding:55px 7vw 60px}.hero-art{display:none}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}.top{font-size:10px}}
+</style>
+</head>
 <body>
 <div class="top"><span>雲樹文具工作室　｜　日常書寫與生活選物</span><span>簡約・實用・日常</span></div>
-<header><a class="brand" href="#">雲樹文具工作室<small>YUNSHU STATIONERY STUDIO</small></a><nav><a href="#products">商品選購</a><a href="#about">關於我們</a><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">iOPEN Mall</a></nav><button class="cart" onclick="openCart()">購物車 (<span id="cartCount">0</span>)</button></header>
-<div class="notice">歡迎來到雲樹文具工作室｜線上商品與庫存將由 Google 試算表同步</div>
-<main><section class="hero"><div class="hero-copy"><div class="eyebrow">YUNSHU STATIONERY STUDIO</div><h1>讓日常書寫<br>回到簡單。</h1><p>挑選實用、耐看、值得每天使用的文具。<br>在每個平凡日子裡，留下剛剛好的質感。</p><a class="cta" href="#products">探索商品　→</a></div><div class="hero-art"><span>WRITE<br>YOUR DAY</span></div></section>
-<section id="products"><div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2></div><p id="loadState">商品資料載入中…</p></div><div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div><div class="grid" id="productGrid"></div></section>
-<section id="about" class="about"><div><div class="eyebrow">ABOUT YUNSHU</div><h2>把喜歡的文具，<br>留在每天的生活裡。</h2></div><p>雲樹文具工作室相信，好的文具不必複雜。從書寫、整理到創作，選擇順手而耐用的日常用品，讓每一次使用都自然舒服。<br><br>線上商品由工作室管理，訂單與庫存透過雲端試算表維護。</p></section></main>
-<footer><div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div><div><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">前往 iOPEN Mall 官方賣場 ↗</a><br><span class="footer-muted">© 雲樹文具工作室</span></div></footer>
-<iframe name="orderSubmitFrame" title="訂單提交" style="display:none"></iframe>\n<div class="drawer" id="drawer" onclick="if(event.target===this)closeCart()"><div class="panel"><div class="panel-head"><strong>購物車</strong><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total"><span>合計</span><span id="total">NT$ 0</span></div><form class="checkout" id="orderForm"><label>訂購人姓名</label><input name="name" required><label>聯絡電話</label><input name="phone" required><label>Email（選填）</label><input name="email" type="email"><label>收件地址／備註</label><textarea name="note"></textarea><p class="hint">送出訂單後，系統會將訂單寫入雲端試算表並更新庫存。此網站不提供線上付款；店家將另行聯絡確認訂單。</p><button class="submit" type="submit">確認送出訂單</button></form></div></div>
+<header>
+  <a class="brand" href="#">雲樹文具工作室<small>YUNSHU STATIONERY STUDIO</small></a>
+  <nav><a href="#products">商品選購</a><a href="#about">關於我們</a><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">iOPEN Mall</a></nav>
+  <a class="mall-link header-mall" href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener" aria-label="前往 iOPEN Mall 官方賣場">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    iOPEN Mall
+  </a>
+</header>
+<div class="notice">商品資料與庫存由雲端試算表更新｜購買與結帳請前往 iOPEN Mall 官方賣場</div>
+<main>
+<section class="hero">
+  <div class="hero-copy"><div class="eyebrow">YUNSHU STATIONERY STUDIO</div><h1>讓日常書寫<br>回到簡單。</h1><p>挑選實用、耐看、值得每天使用的文具。<br>在每個平凡日子裡，留下剛剛好的質感。</p><a class="cta" href="#products">探索商品　→</a></div>
+  <div class="hero-art"><span>WRITE<br>YOUR DAY</span></div>
+</section>
+<section id="products">
+  <div class="section-head">
+    <div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div>
+    <a class="mall-link outline" href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      前往 iOPEN Mall 選購
+    </a>
+  </div>
+  <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div>
+  <div class="grid" id="productGrid"></div>
+</section>
+<section id="about" class="about">
+  <div><div class="eyebrow">ABOUT YUNSHU</div><h2>把喜歡的文具，<br>留在每天的生活裡。</h2></div>
+  <p>雲樹文具工作室相信，好的文具不必複雜。從書寫、整理到創作，選擇順手而耐用的日常用品，讓每一次使用都自然舒服。<br><br>本網站提供商品資訊與庫存查詢；實際購買、付款及訂單管理，請至 iOPEN Mall 官方賣場完成。</p>
+</section>
+</main>
+<footer>
+  <div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div>
+  <div><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">前往 iOPEN Mall 官方賣場 ↗</a><br><span class="footer-muted">© 雲樹文具工作室</span></div>
+</footer>
 <script>
 const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbxJEW4IMdHUUWcf8fqpFjtn6B2_eiSnzu1fXh_Mw_ot5FwLDA64v0c5AaxWPrAhOeAj/exec",iopenUrl:"https://mall.iopenmall.tw/000967/"};
-let products=[],cart={};
-function jsonp(url){return new Promise((resolve,reject)=>{const cb="YunshuJSONP_"+Date.now()+"_"+Math.floor(Math.random()*10000);const s=document.createElement("script");let timer=setTimeout(()=>done(new Error("讀取商品逾時")),12000);function done(err,data){clearTimeout(timer);delete window[cb];s.remove();err?reject(err):resolve(data)}window[cb]=data=>done(null,data);s.onerror=()=>done(new Error("無法連線 Google 試算表"));s.src=url+(url.includes("?")?"&":"?")+"prefix="+encodeURIComponent(cb)+"&t="+Date.now();document.body.appendChild(s)})}
-async function loadProducts(){if(!CONFIG.apiUrl){products=[];document.getElementById("loadState").textContent="尚未設定 Google 試算表連線";fillCategories();renderProducts();return}try{let d=await jsonp(CONFIG.apiUrl+"?action=products");if(!d.success)throw Error(d.message||"讀取失敗");products=d.products||[];document.getElementById("loadState").textContent="已同步 Google 試算表商品與庫存";}catch(e){products=[];document.getElementById("loadState").textContent="商品資料暫時無法載入";}fillCategories();renderProducts();}
-function fillCategories(){let s=document.getElementById("category");[...new Set(products.map(p=>p.category).filter(Boolean))].forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;s.append(o)})}
-function renderProducts(){let q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("category").value;let xs=products.filter(p=>(!q||(p.name||"").toLowerCase().includes(q)||String(p.barcode||"").includes(q))&&(!c||p.category===c));document.getElementById("productGrid").innerHTML=xs.map((p,i)=>{let sold=Number(p.stock)<=0;return '<article class="card"><div class="product-pic">'+(p.image?'<img src="'+esc(p.image)+'" style="width:100%;height:100%;object-fit:cover">':esc(p.category||"YUNSHU"))+'</div><div class="card-body"><h3>'+esc(p.name)+'</h3><div class="meta">國際條碼：'+esc(p.barcode||"—")+'　｜　庫存：'+Number(p.stock||0)+'</div><div class="price-row"><span class="price">NT$ '+Number(p.price||0).toLocaleString("zh-TW")+'</span><button class="add" '+(sold?'disabled':'')+' onclick="addCart('+i+')">'+(sold?'缺貨':'加入購物車')+'</button></div></div></article>'}).join("")||"<p>目前沒有符合條件的商品。</p>";}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addCart(i){let p=products[i],k=String(p.barcode||p.name);if((cart[k]?.qty||0)>=Number(p.stock)){alert("數量已達目前庫存");return}cart[k]={...p,qty:(cart[k]?.qty||0)+1};updateCart()}
-function updateCart(){let n=Object.values(cart).reduce((a,p)=>a+p.qty,0);document.getElementById("cartCount").textContent=n;document.getElementById("cartItems").innerHTML=Object.entries(cart).map(([k,p])=>'<div class="cart-item"><div><strong>'+esc(p.name)+'</strong><br><small>NT$ '+Number(p.price).toLocaleString()+' × '+p.qty+'</small><br><button class="remove" onclick="removeItem('+JSON.stringify(k).replace(/"/g,'&quot;')+')">移除</button></div><div class="qty"><button onclick="changeQty('+JSON.stringify(k).replace(/"/g,'&quot;')+',-1)">−</button>'+p.qty+'<button onclick="changeQty('+JSON.stringify(k).replace(/"/g,'&quot;')+',1)">＋</button></div></div>').join("")||'<p class="hint">購物車目前是空的。</p>';document.getElementById("total").textContent="NT$ "+Object.values(cart).reduce((a,p)=>a+p.qty*Number(p.price),0).toLocaleString("zh-TW")}
-function removeItem(k){delete cart[k];updateCart()}function changeQty(k,d){let p=cart[k];if(!p)return;let q=p.qty+d;if(q<=0)delete cart[k];else if(q>Number(p.stock))return alert("已超過庫存");else p.qty=q;updateCart()}
-function openCart(){document.getElementById("drawer").classList.add("open")}function closeCart(){document.getElementById("drawer").classList.remove("open")}
-let activeOrderRequest="";
-let pendingOrderPayload=null;
-let orderTimeoutTimer=null;
-
-function sendPendingOrder(){
-  const b=document.querySelector("#orderForm .submit");
-  if(!pendingOrderPayload)return;
-  b.disabled=true;
-  b.textContent="送出中…";
-  const form=document.createElement("form");
-  form.method="POST";
-  form.action=CONFIG.apiUrl;
-  form.target="orderSubmitFrame";
-  form.style.display="none";
-  const input=document.createElement("input");
-  input.name="payload";
-  input.value=JSON.stringify(pendingOrderPayload);
-  form.appendChild(input);
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
-  if(orderTimeoutTimer)clearTimeout(orderTimeoutTimer);
-  const requestId=pendingOrderPayload.requestId;
-  orderTimeoutTimer=setTimeout(()=>{
-    if(activeOrderRequest===requestId){
-      b.disabled=false;
-      b.textContent="重新確認訂單";
-      alert("目前尚未收到 Google 試算表的回覆。訂單可能已經成立，請先查看 Orders 工作表。若確認沒有訂單，再按「重新確認訂單」重送；系統會使用同一組請求編號，避免重複新增訂單或扣庫存。");
-    }
-  },30000);
+let products=[];
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const cb="YunshuJSONP_"+Date.now()+"_"+Math.floor(Math.random()*10000);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>done(new Error("讀取商品逾時")),12000);
+    function done(error,data){clearTimeout(timer);delete window[cb];script.remove();error?reject(error):resolve(data)}
+    window[cb]=data=>done(null,data);
+    script.onerror=()=>done(new Error("無法連線 Google 試算表"));
+    script.src=url+(url.includes("?")?"&":"?")+"prefix="+encodeURIComponent(cb)+"&t="+Date.now();
+    document.body.appendChild(script);
+  });
 }
-
-window.addEventListener("message",event=>{
-  const d=event.data||{};
-  if(d.source!=="YUNSHU_ORDER"||!activeOrderRequest||d.requestId!==activeOrderRequest)return;
-  if(!event.origin.includes("googleusercontent.com")&&event.origin!=="https://script.google.com")return;
-  if(orderTimeoutTimer)clearTimeout(orderTimeoutTimer);
-  const b=document.querySelector("#orderForm .submit");
-  b.disabled=false;
-  b.textContent="確認送出訂單";
-  activeOrderRequest="";
-  pendingOrderPayload=null;
-  if(!d.success){alert(d.message||"訂單送出失敗，請稍後再試");return}
-  alert("訂單成立！訂單編號："+d.orderId+"\\n訂單金額：NT$ "+Number(d.total||0).toLocaleString("zh-TW"));
-  cart={};
-  updateCart();
-  document.getElementById("orderForm").reset();
-  closeCart();
-  loadProducts();
-});
-
-document.getElementById("orderForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  if(!Object.keys(cart).length&&!pendingOrderPayload)return alert("購物車是空的");
-  if(!CONFIG.apiUrl)return alert("尚未完成 Google 試算表串接，目前不能正式接單。");
-  // 若先前等待逾時，沿用同一組 requestId 與原訂單內容重送，不產生新訂單。
-  if(!pendingOrderPayload){
-    const customer=Object.fromEntries(new FormData(e.target));
-    activeOrderRequest="req_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-    pendingOrderPayload={
-      action:"createOrder",
-      requestId:activeOrderRequest,
-      customer:customer,
-      items:Object.values(cart).map(p=>({barcode:p.barcode,quantity:p.qty}))
-    };
+async function loadProducts(){
+  const state=document.getElementById("loadState");
+  if(!CONFIG.apiUrl){products=[];state.textContent="尚未設定 Google 試算表連線";fillCategories();renderProducts();return}
+  try{
+    const data=await jsonp(CONFIG.apiUrl+"?action=products");
+    if(!data.success)throw new Error(data.message||"讀取失敗");
+    products=Array.isArray(data.products)?data.products:[];
+    state.textContent="已同步 Google 試算表商品與庫存";
+  }catch(error){
+    products=[];
+    state.textContent="商品資料暫時無法載入，請稍後重新整理";
   }
-  sendPendingOrder();
-});
+  fillCategories();
+  renderProducts();
+}
+function fillCategories(){
+  const select=document.getElementById("category");
+  const current=select.value;
+  select.innerHTML='<option value="">所有分類</option>';
+  [...new Set(products.map(product=>product.category).filter(Boolean))].forEach(category=>{
+    const option=document.createElement("option");
+    option.value=category;
+    option.textContent=category;
+    select.appendChild(option);
+  });
+  select.value=current;
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function mallIcon(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+}
+function renderProducts(){
+  const query=document.getElementById("search").value.trim().toLowerCase();
+  const category=document.getElementById("category").value;
+  const filtered=products.filter(product=>
+    (!query||(String(product.name||"").toLowerCase().includes(query)||String(product.barcode||"").includes(query)))&&
+    (!category||product.category===category)
+  );
+  const grid=document.getElementById("productGrid");
+  if(!filtered.length){
+    grid.innerHTML='<p>目前沒有符合條件的商品。</p>';
+    return;
+  }
+  grid.innerHTML=filtered.map(product=>{
+    const image=product.image
+      ? '<img src="'+escapeHTML(product.image)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
+      : escapeHTML(product.category||"YUNSHU");
+    return '<article class="card">'+
+      '<div class="product-pic">'+image+'</div>'+
+      '<div class="card-body">'+
+      '<h3>'+escapeHTML(product.name)+'</h3>'+
+      '<div class="meta">國際條碼：'+escapeHTML(product.barcode||"—")+'<br>庫存：'+Number(product.stock||0)+'</div>'+
+      '<div class="price-row"><span class="price">NT$ '+Number(product.price||0).toLocaleString("zh-TW")+'</span></div>'+
+      '<a class="mall-link card-mall-link" href="'+CONFIG.iopenUrl+'" target="_blank" rel="noopener">'+mallIcon()+' 在 iOPEN Mall 選購</a>'+
+      '</div></article>';
+  }).join("");
+}
 loadProducts();
-</script></body></html>
+</script>
+</body>
+</html>
