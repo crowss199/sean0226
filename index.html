@@ -21,6 +21,7 @@ nav a:hover{opacity:.55}
 .mall-link:hover{background:transparent;color:var(--ink)}
 .mall-link svg{width:17px;height:17px;flex:0 0 auto}
 .mall-link.outline{background:transparent;color:var(--ink)}
+.mall-link-disabled{background:#f0eee9;color:#888;border:1px solid var(--line);cursor:default}
 .mall-link.outline:hover{background:var(--ink);color:#fff}
 .hero{padding:90px 8vw 100px;min-height:440px;display:flex;align-items:center;justify-content:space-between;gap:35px;background:#efede7}
 .hero-copy{max-width:520px}
@@ -61,40 +62,30 @@ footer{padding:35px 7vw;background:#171717;color:#eee;display:flex;justify-conte
 <div class="top"><span>雲樹文具工作室　｜　日常書寫與生活選物</span><span>簡約・實用・日常</span></div>
 <header>
   <a class="brand" href="#">雲樹文具工作室<small>YUNSHU STATIONERY STUDIO</small></a>
-  <nav><a href="#products">商品選購</a><a href="#about">關於我們</a><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">iOPEN Mall</a></nav>
-  <a class="mall-link header-mall" href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener" aria-label="前往 iOPEN Mall 官方賣場">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-    iOPEN Mall
-  </a>
+  <nav><a href="#products">商品選購</a><a href="#about">關於我們</a></nav>
 </header>
-<div class="notice">商品資料與庫存由雲端試算表更新｜購買與結帳請前往 iOPEN Mall 官方賣場</div>
+<div class="notice">商品資訊與庫存由雲端試算表同步｜各商品賣場連結由管理者個別設定</div>
 <main>
 <section class="hero">
   <div class="hero-copy"><div class="eyebrow">YUNSHU STATIONERY STUDIO</div><h1>讓日常書寫<br>回到簡單。</h1><p>挑選實用、耐看、值得每天使用的文具。<br>在每個平凡日子裡，留下剛剛好的質感。</p><a class="cta" href="#products">探索商品　→</a></div>
   <div class="hero-art"><span>WRITE<br>YOUR DAY</span></div>
 </section>
 <section id="products">
-  <div class="section-head">
-    <div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div>
-    <a class="mall-link outline" href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      前往 iOPEN Mall 選購
-    </a>
-  </div>
+  <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div></div>
   <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div>
   <div class="grid" id="productGrid"></div>
 </section>
 <section id="about" class="about">
   <div><div class="eyebrow">ABOUT YUNSHU</div><h2>把喜歡的文具，<br>留在每天的生活裡。</h2></div>
-  <p>雲樹文具工作室相信，好的文具不必複雜。從書寫、整理到創作，選擇順手而耐用的日常用品，讓每一次使用都自然舒服。<br><br>本網站提供商品資訊與庫存查詢；實際購買、付款及訂單管理，請至 iOPEN Mall 官方賣場完成。</p>
+  <p>雲樹文具工作室相信，好的文具不必複雜。從書寫、整理到創作，選擇順手而耐用的日常用品，讓每一次使用都自然舒服。<br><br>本網站提供商品資訊與庫存查詢；每項商品可連結至各自的 iOPEN Mall 商品頁面。</p>
 </section>
 </main>
 <footer>
   <div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div>
-  <div><a href="https://mall.iopenmall.tw/000967/" target="_blank" rel="noopener">前往 iOPEN Mall 官方賣場 ↗</a><br><span class="footer-muted">© 雲樹文具工作室</span></div>
+  <div><span class="footer-muted">商品賣場連結依各商品設定</span><br><span class="footer-muted">© 雲樹文具工作室</span></div>
 </footer>
 <script>
-const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbxJEW4IMdHUUWcf8fqpFjtn6B2_eiSnzu1fXh_Mw_ot5FwLDA64v0c5AaxWPrAhOeAj/exec",iopenUrl:"https://mall.iopenmall.tw/000967/"};
+const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbxJEW4IMdHUUWcf8fqpFjtn6B2_eiSnzu1fXh_Mw_ot5FwLDA64v0c5AaxWPrAhOeAj/exec"};
 let products=[];
 function jsonp(url){
   return new Promise((resolve,reject)=>{
@@ -138,6 +129,16 @@ function fillCategories(){
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
+
+function isValidMallUrl(value){
+  const raw=String(value||"").trim();
+  if(!raw)return false;
+  try{
+    const url=new URL(raw);
+    return url.protocol==="https:"&&url.hostname==="mall.iopenmall.tw";
+  }catch(error){return false}
+}
+
 function mallIcon(){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 }
@@ -163,7 +164,9 @@ function renderProducts(){
       '<h3>'+escapeHTML(product.name)+'</h3>'+
       '<div class="meta">國際條碼：'+escapeHTML(product.barcode||"—")+'<br>庫存：'+Number(product.stock||0)+'</div>'+
       '<div class="price-row"><span class="price">NT$ '+Number(product.price||0).toLocaleString("zh-TW")+'</span></div>'+
-      '<a class="mall-link card-mall-link" href="'+CONFIG.iopenUrl+'" target="_blank" rel="noopener">'+mallIcon()+' 在 iOPEN Mall 選購</a>'+
+      (isValidMallUrl(product.mallUrl)
+        ? '<a class="mall-link card-mall-link" href="'+escapeHTML(product.mallUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往此商品 iOPEN Mall 頁面</a>'
+        : '<span class="mall-link card-mall-link mall-link-disabled" aria-disabled="true">賣場網址尚未設定</span>')+
       '</div></article>';
   }).join("");
 }
