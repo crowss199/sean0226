@@ -9,7 +9,7 @@
 - 商品分類、商品搜尋、購物車、數量修改與刪除
 - 由 Google 試算表 Products 工作表讀取商品與官網庫存
 - 顧客下單後寫入 Orders、OrderItems，並扣除官網庫存
-- iOPEN Mall 官方賣場連結：https://mall.iopenmall.tw/011553/
+- iOPEN Mall 官方賣場連結：https://mall.iopenmall.tw/000967/
 - 不包含門市銷售、7-ELEVEN 賣貨便、線上金流或 Excel 訂單匯出
 
 ## GitHub Pages
