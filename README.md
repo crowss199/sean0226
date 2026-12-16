@@ -1,20 +1,23 @@
 # 雲樹文具工作室官網
 
-GitHub Pages 靜態官網，品牌採黑白日系簡約設計。
+品牌：雲樹文具工作室  
+風格：黑白日系極簡  
+部署平台：GitHub Pages  
+商品、庫存與訂單資料：Google 試算表 + Apps Script
 
-## 部署
-1. Repository Settings → Pages
-2. Build and deployment 選 Deploy from a branch
-3. Branch 選 main，資料夾選 /(root)，按 Save
-4. 網址為 https://crowss199.github.io/sean0226/
+## 網站功能
+- 商品分類、商品搜尋、購物車、數量修改與刪除
+- 由 Google 試算表 Products 工作表讀取商品與官網庫存
+- 顧客下單後寫入 Orders、OrderItems，並扣除官網庫存
+- iOPEN Mall 官方賣場連結：https://mall.iopenmall.tw/011553/
+- 不包含門市銷售、7-ELEVEN 賣貨便、線上金流或 Excel 訂單匯出
 
-## Google 試算表串接尚待設定
-目前網站包含商品展示、搜尋、分類、購物車與訂單表單前端。請在 index.html 的 CONFIG.apiUrl 填入 Google Apps Script Web App URL，才會讀取正式商品庫存並寫入訂單、原子扣庫存。
-未連接前使用展示商品，且禁止正式下單。
+## GitHub Pages
+Repository Settings → Pages → Deploy from a branch → main → /(root) → Save。
 
-Google 試算表建議工作表：
-- Products：barcode, name, category, price, stock, image, active
-- Orders：orderId, createdAt, customerName, phone, email, note, total, status
-- OrderItems：orderId, barcode, productName, price, quantity, subtotal
+預計官網：https://crowss199.github.io/sean0226/
 
-Apps Script 需在伺服器端以 LockService 保護建立訂單及扣庫存流程，並驗證每項商品現有庫存後一次性寫入訂單與庫存，避免超賣。
+## 必要串接步驟
+官網程式已放入 `apps-script/Code.gs`，但必須由網站管理者在自己的 Google 帳號執行初始化及部署 Web App，取得 `/exec` 網址後填入 `index.html` 的 `CONFIG.apiUrl`，商品同步與正式下單才會啟用。
+
+完整步驟請看 [Google 試算表串接設定](GOOGLE_SHEETS_SETUP.md)。
