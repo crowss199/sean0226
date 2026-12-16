@@ -235,5 +235,8 @@ function postMessageOutput_(data) {
   const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' +
     '<script>window.parent.postMessage(' + serialized + ',' +
     JSON.stringify(CONFIG.WEBSITE_ORIGIN) + ');</script></body></html>';
-  return HtmlService.createHtmlOutput(html);
+  return HtmlService.createHtmlOutput(html)
+    // 官網透過隱藏 iframe 提交訂單；允許 GitHub Pages 嵌入此回應頁，
+    // 否則瀏覽器可能擋下 iframe，前端就會一直等到逾時。
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
