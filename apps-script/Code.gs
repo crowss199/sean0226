@@ -9,12 +9,16 @@ const CONFIG = {
   SHEETS: {
     PRODUCTS: 'Products',
     ORDERS: 'Orders',
-    ITEMS: 'OrderItems'
+    ITEMS: 'OrderItems',
+    ANNOUNCEMENTS: 'Announcements',
+    FAQ: 'FAQ'
   },
   HEADERS: {
-    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl'],
+    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'],
     Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status', 'requestId'],
-    OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal']
+    OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal'],
+    Announcements: ['active', 'sortOrder', 'title', 'content', 'startDate', 'endDate'],
+    FAQ: ['active', 'sortOrder', 'question', 'answer']
   }
 };
 
@@ -53,21 +57,24 @@ function setupSpreadsheet() {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || '';
-  if (action !== 'products') {
-    return jsonOutput_({ success: false, message: 'Unknown action' });
-  }
-
   try {
-    const result = { success: true, products: getProducts_() };
+    let result;
+    if (action === 'products') {
+      result = { success: true, products: getProducts_() };
+    } else if (action === 'siteContent') {
+      result = { success: true, ...getSiteContent_() };
+    } else {
+      return jsonOutput_({ success: false, message: 'Unknown action' });
+    }
     const prefix = (e.parameter && e.parameter.prefix) || '';
-    // 僅允許單一 JavaScript 函式名稱，供唯讀 JSONP 讀取商品。
+    // 僅允許單一 JavaScript 函式名稱，供官網跨網域唯讀 JSONP 使用。
     if (prefix && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(prefix)) {
       return ContentService.createTextOutput(prefix + '(' + JSON.stringify(result) + ');')
         .setMimeType(ContentService.MimeType.JAVASCRIPT);
     }
     return jsonOutput_(result);
   } catch (err) {
-    return jsonOutput_({ success: false, message: err.message || '讀取商品失敗' });
+    return jsonOutput_({ success: false, message: err.message || '讀取資料失敗' });
   }
 }
 
@@ -99,31 +106,50 @@ function doPost(e) {
   }
 }
 
-function getProducts_() {
-  const sheet = getSpreadsheet_().getSheetByName(CONFIG.SHEETS.PRODUCTS);
-  if (!sheet) throw new Error('找不到 Products 工作表');
+function ensureHeadersSheet_(ss, sheetName, headers) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) sheet = ss.insertSheet(sheetName);
+  if (sheet.getLastRow() === 0 || sheet.getRange(1, 1).getDisplayValue() === '') {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    sheet.autoResizeColumns(1, headers.length);
+  }
+  return sheet;
+}
 
-  // 舊試算表會自動新增 mallUrl 欄，不需重建試算表，也不會影響原有商品資料。
+function ensureProductColumns_(sheet) {
   let lastColumn = Math.max(sheet.getLastColumn(), 1);
   let headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]
     .map(value => String(value).trim());
-  if (!headers.includes('mallUrl')) {
-    lastColumn += 1;
-    sheet.getRange(1, lastColumn).setValue('mallUrl');
-    sheet.getRange(1, lastColumn).setNumberFormat('@');
-    headers.push('mallUrl');
-  }
+  ['mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'].forEach(header => {
+    if (!headers.includes(header)) {
+      lastColumn += 1;
+      sheet.getRange(1, lastColumn).setValue(header);
+      sheet.getRange(1, lastColumn).setNumberFormat('@');
+      headers.push(header);
+    }
+  });
+  return headers;
+}
 
+function getProducts_() {
+  const ss = getSpreadsheet_();
+  const sheet = ss.getSheetByName(CONFIG.SHEETS.PRODUCTS);
+  if (!sheet) throw new Error('找不到 Products 工作表');
+  const headers = ensureProductColumns_(sheet);
   if (sheet.getLastRow() < 2) return [];
+
   const col = name => headers.indexOf(name);
   const barcodeCol = col('barcode');
   const nameCol = col('name');
   const categoryCol = col('category');
   const priceCol = col('price');
   const stockCol = col('stock');
-  const imageCol = col('image');
   const activeCol = col('active');
   const mallUrlCol = col('mallUrl');
+  const imageColumns = ['image', 'image2', 'image3', 'image4', 'image5', 'image6']
+    .map(header => col(header)).filter(index => index >= 0);
 
   if ([barcodeCol, nameCol, priceCol, stockCol].some(index => index < 0)) {
     throw new Error('Products 欄位名稱不完整，請勿更改第一列欄位名稱');
@@ -134,15 +160,57 @@ function getProducts_() {
     const active = activeCol < 0 ? '' : String(row[activeCol]).trim().toLowerCase();
     return row[barcodeCol] && row[nameCol] &&
       (active === '' || active === 'true' || active === 'yes' || active === '是' || active === '1');
-  }).map(row => ({
-    barcode: String(row[barcodeCol]).trim(),
-    name: String(row[nameCol]).trim(),
-    category: categoryCol < 0 ? '' : String(row[categoryCol]).trim(),
-    price: Number(row[priceCol]) || 0,
-    stock: Math.max(0, Number(row[stockCol]) || 0),
-    image: imageCol < 0 ? '' : String(row[imageCol]).trim(),
-    mallUrl: mallUrlCol < 0 ? '' : String(row[mallUrlCol]).trim()
-  }));
+  }).map(row => {
+    const images = imageColumns.map(index => String(row[index] || '').trim())
+      .filter(url => /^https?:\/\//i.test(url));
+    return {
+      barcode: String(row[barcodeCol]).trim(),
+      name: String(row[nameCol]).trim(),
+      category: categoryCol < 0 ? '' : String(row[categoryCol]).trim(),
+      price: Number(row[priceCol]) || 0,
+      stock: Math.max(0, Number(row[stockCol]) || 0),
+      image: images[0] || '',
+      images: images,
+      mallUrl: mallUrlCol < 0 ? '' : String(row[mallUrlCol]).trim()
+    };
+  });
+}
+
+function getSiteContent_() {
+  const ss = getSpreadsheet_();
+  const announcementSheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.ANNOUNCEMENTS, CONFIG.HEADERS.Announcements);
+  const faqSheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+
+  const announcementRows = announcementSheet.getLastRow() < 2 ? [] :
+    announcementSheet.getRange(2, 1, announcementSheet.getLastRow() - 1, 6).getDisplayValues();
+  const announcements = announcementRows.map(row => ({
+    active: String(row[0]).trim().toLowerCase(),
+    sortOrder: Number(row[1]) || 9999,
+    title: String(row[2] || '').trim(),
+    content: String(row[3] || '').trim(),
+    startDate: String(row[4] || '').trim().replace(/\//g, '-'),
+    endDate: String(row[5] || '').trim().replace(/\//g, '-')
+  })).filter(item => {
+    const enabled = item.active === 'true' || item.active === 'yes' || item.active === '是' || item.active === '1';
+    const startOk = !item.startDate || item.startDate <= today;
+    const endOk = !item.endDate || item.endDate >= today;
+    return enabled && item.title && item.content && startOk && endOk;
+  }).sort((a,b) => a.sortOrder-b.sortOrder);
+
+  const faqRows = faqSheet.getLastRow() < 2 ? [] :
+    faqSheet.getRange(2, 1, faqSheet.getLastRow() - 1, 4).getDisplayValues();
+  const faqs = faqRows.map(row => ({
+    active: String(row[0]).trim().toLowerCase(),
+    sortOrder: Number(row[1]) || 9999,
+    question: String(row[2] || '').trim(),
+    answer: String(row[3] || '').trim()
+  })).filter(item => {
+    const enabled = item.active === 'true' || item.active === 'yes' || item.active === '是' || item.active === '1';
+    return enabled && item.question && item.answer;
+  }).sort((a,b) => a.sortOrder-b.sortOrder);
+
+  return { announcements: announcements, faqs: faqs };
 }
 
 function createOrder_(payload) {
@@ -270,17 +338,13 @@ function logProductManagementUrl() {
   const sheet = ss.getSheetByName(CONFIG.SHEETS.PRODUCTS);
   if (!sheet) throw new Error('找不到 Products 工作表');
 
-  // 先替既有商品管理表新增 mallUrl 欄位，保留所有原有商品資料。
-  const lastColumn = Math.max(sheet.getLastColumn(), 1);
-  const headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]
-    .map(value => String(value).trim());
-  if (!headers.includes('mallUrl')) {
-    sheet.getRange(1, lastColumn + 1).setValue('mallUrl');
-    sheet.getRange(1, lastColumn + 1, sheet.getMaxRows(), 1).setNumberFormat('@');
-  }
+  ensureProductColumns_(sheet);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.ANNOUNCEMENTS, CONFIG.HEADERS.Announcements);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
 
-  Logger.log('商品管理試算表：' + ss.getUrl());
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
+  Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
+  Logger.log('Q&A 管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.FAQ).getSheetId());
   return ss.getUrl();
 }
 
