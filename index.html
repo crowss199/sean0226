@@ -42,6 +42,15 @@ section{padding:70px 7vw}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .card{background:white;border:1px solid var(--line);display:flex;flex-direction:column}
 .product-pic{height:190px;background:#f0eee9;display:flex;align-items:center;justify-content:center;color:#777;font-family:Georgia,serif;font-size:17px;letter-spacing:2px;overflow:hidden}
+.product-image-button{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in;overflow:hidden}
+.product-image-button img{display:block;transition:transform .25s ease}
+.product-image-button:hover img{transform:scale(1.04)}
+.image-viewer{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(0,0,0,.88)}
+.image-viewer.open{display:flex}
+.image-viewer img{max-width:min(92vw,1100px);max-height:86vh;object-fit:contain;box-shadow:0 12px 48px #0008}
+.image-viewer-close{position:absolute;top:18px;right:24px;width:44px;height:44px;border:1px solid #ffffff88;border-radius:50%;background:#171717;color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.image-viewer-caption{position:absolute;bottom:16px;left:20px;right:20px;text-align:center;color:#fff;font-size:13px}
+@media(max-width:560px){.image-viewer{padding:14px}.image-viewer img{max-width:96vw;max-height:82vh}.image-viewer-close{top:10px;right:10px}}
 .card-body{padding:17px;display:flex;flex-direction:column;flex:1}
 .card h3{font-size:14px;font-weight:500;margin:0 0 8px}
 .meta{font-size:11px;color:#999;line-height:1.8}
@@ -84,6 +93,11 @@ footer{padding:35px 7vw;background:#171717;color:#eee;display:flex;justify-conte
   <div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div>
   <div><span class="footer-muted">商品賣場連結依各商品設定</span><br><span class="footer-muted">© 雲樹文具工作室</span></div>
 </footer>
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="商品圖片放大檢視" onclick="if(event.target===this)closeImageViewer()">
+  <button class="image-viewer-close" type="button" aria-label="關閉圖片" onclick="closeImageViewer()">×</button>
+  <img id="imageViewerImg" src="" alt="">
+  <div class="image-viewer-caption" id="imageViewerCaption"></div>
+</div>
 <script>
 const CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbxJEW4IMdHUUWcf8fqpFjtn6B2_eiSnzu1fXh_Mw_ot5FwLDA64v0c5AaxWPrAhOeAj/exec"};
 let products=[];
@@ -143,6 +157,30 @@ function isValidMallUrl(value){
 function mallIcon(){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 }
+function openImageViewer(src,alt){
+  const viewer=document.getElementById("imageViewer");
+  const image=document.getElementById("imageViewerImg");
+  image.src=src;
+  image.alt=alt||"商品圖片";
+  document.getElementById("imageViewerCaption").textContent=alt||"";
+  viewer.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("imageViewerClose")?.focus();
+}
+function closeImageViewer(){
+  const viewer=document.getElementById("imageViewer");
+  viewer.classList.remove("open");
+  document.getElementById("imageViewerImg").src="";
+  document.body.style.overflow="";
+}
+document.getElementById("productGrid").addEventListener("click",event=>{
+  const button=event.target.closest(".product-image-button");
+  if(button)openImageViewer(button.dataset.image,button.dataset.alt);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeImageViewer();
+});
+
 function renderProducts(){
   const query=document.getElementById("search").value.trim().toLowerCase();
   const category=document.getElementById("category").value;
@@ -157,7 +195,7 @@ function renderProducts(){
   }
   grid.innerHTML=filtered.map(product=>{
     const image=product.image
-      ? '<img src="'+escapeHTML(product.image)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
+      ? '<button class="product-image-button" type="button" data-image="'+escapeHTML(product.image)+'" data-alt="'+escapeHTML(product.name)+'" aria-label="放大檢視 '+escapeHTML(product.name)+'"><img src="'+escapeHTML(product.image)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button>'
       : escapeHTML(product.category||"YUNSHU");
     return '<article class="card">'+
       '<div class="product-pic">'+image+'</div>'+
