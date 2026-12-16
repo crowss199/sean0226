@@ -47,7 +47,72 @@ function updateCart(){let n=Object.values(cart).reduce((a,p)=>a+p.qty,0);documen
 function removeItem(k){delete cart[k];updateCart()}function changeQty(k,d){let p=cart[k];if(!p)return;let q=p.qty+d;if(q<=0)delete cart[k];else if(q>Number(p.stock))return alert("已超過庫存");else p.qty=q;updateCart()}
 function openCart(){document.getElementById("drawer").classList.add("open")}function closeCart(){document.getElementById("drawer").classList.remove("open")}
 let activeOrderRequest="";
-window.addEventListener("message",event=>{const d=event.data||{};if(d.source!=="YUNSHU_ORDER"||!activeOrderRequest||d.requestId!==activeOrderRequest)return;if(!event.origin.includes("googleusercontent.com")&&event.origin!=="https://script.google.com")return;const b=document.querySelector("#orderForm .submit");b.disabled=false;b.textContent="確認送出訂單";activeOrderRequest="";if(!d.success){alert(d.message||"訂單送出失敗，請稍後再試");return}alert("訂單成立！訂單編號："+d.orderId+"\\n訂單金額：NT$ "+Number(d.total||0).toLocaleString("zh-TW"));cart={};updateCart();document.getElementById("orderForm").reset();closeCart();loadProducts()});
-document.getElementById("orderForm").addEventListener("submit",e=>{e.preventDefault();if(!Object.keys(cart).length)return alert("購物車是空的");if(!CONFIG.apiUrl)return alert("尚未完成 Google 試算表串接，目前不能正式接單。");if(activeOrderRequest)return;const f=Object.fromEntries(new FormData(e.target));const requestId="req_"+Date.now()+"_"+Math.random().toString(36).slice(2);activeOrderRequest=requestId;const payload={action:"createOrder",requestId,customer:f,items:Object.values(cart).map(p=>({barcode:p.barcode,quantity:p.qty}))};const b=e.target.querySelector("button");b.disabled=true;b.textContent="送出中…";const form=document.createElement("form");form.method="POST";form.action=CONFIG.apiUrl;form.target="orderSubmitFrame";form.style.display="none";const input=document.createElement("input");input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);form.submit();form.remove();setTimeout(()=>{if(activeOrderRequest===requestId){activeOrderRequest="";b.disabled=false;b.textContent="確認送出訂單";alert("送出逾時，請重新整理商品庫存後再試。若試算表已有訂單紀錄，請先確認是否已成立，避免重複下單。")}},30000)});
+let pendingOrderPayload=null;
+let orderTimeoutTimer=null;
+
+function sendPendingOrder(){
+  const b=document.querySelector("#orderForm .submit");
+  if(!pendingOrderPayload)return;
+  b.disabled=true;
+  b.textContent="送出中…";
+  const form=document.createElement("form");
+  form.method="POST";
+  form.action=CONFIG.apiUrl;
+  form.target="orderSubmitFrame";
+  form.style.display="none";
+  const input=document.createElement("input");
+  input.name="payload";
+  input.value=JSON.stringify(pendingOrderPayload);
+  form.appendChild(input);
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+  if(orderTimeoutTimer)clearTimeout(orderTimeoutTimer);
+  const requestId=pendingOrderPayload.requestId;
+  orderTimeoutTimer=setTimeout(()=>{
+    if(activeOrderRequest===requestId){
+      b.disabled=false;
+      b.textContent="重新確認訂單";
+      alert("目前尚未收到 Google 試算表的回覆。訂單可能已經成立，請先查看 Orders 工作表。若確認沒有訂單，再按「重新確認訂單」重送；系統會使用同一組請求編號，避免重複新增訂單或扣庫存。");
+    }
+  },30000);
+}
+
+window.addEventListener("message",event=>{
+  const d=event.data||{};
+  if(d.source!=="YUNSHU_ORDER"||!activeOrderRequest||d.requestId!==activeOrderRequest)return;
+  if(!event.origin.includes("googleusercontent.com")&&event.origin!=="https://script.google.com")return;
+  if(orderTimeoutTimer)clearTimeout(orderTimeoutTimer);
+  const b=document.querySelector("#orderForm .submit");
+  b.disabled=false;
+  b.textContent="確認送出訂單";
+  activeOrderRequest="";
+  pendingOrderPayload=null;
+  if(!d.success){alert(d.message||"訂單送出失敗，請稍後再試");return}
+  alert("訂單成立！訂單編號："+d.orderId+"\\n訂單金額：NT$ "+Number(d.total||0).toLocaleString("zh-TW"));
+  cart={};
+  updateCart();
+  document.getElementById("orderForm").reset();
+  closeCart();
+  loadProducts();
+});
+
+document.getElementById("orderForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!Object.keys(cart).length&&!pendingOrderPayload)return alert("購物車是空的");
+  if(!CONFIG.apiUrl)return alert("尚未完成 Google 試算表串接，目前不能正式接單。");
+  // 若先前等待逾時，沿用同一組 requestId 與原訂單內容重送，不產生新訂單。
+  if(!pendingOrderPayload){
+    const customer=Object.fromEntries(new FormData(e.target));
+    activeOrderRequest="req_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+    pendingOrderPayload={
+      action:"createOrder",
+      requestId:activeOrderRequest,
+      customer:customer,
+      items:Object.values(cart).map(p=>({barcode:p.barcode,quantity:p.qty}))
+    };
+  }
+  sendPendingOrder();
+});
 loadProducts();
 </script></body></html>
