@@ -267,9 +267,20 @@ function createOrder_(payload) {
  */
 function logProductManagementUrl() {
   const ss = getSpreadsheet_();
+  const sheet = ss.getSheetByName(CONFIG.SHEETS.PRODUCTS);
+  if (!sheet) throw new Error('找不到 Products 工作表');
+
+  // 先替既有商品管理表新增 mallUrl 欄位，保留所有原有商品資料。
+  const lastColumn = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]
+    .map(value => String(value).trim());
+  if (!headers.includes('mallUrl')) {
+    sheet.getRange(1, lastColumn + 1).setValue('mallUrl');
+    sheet.getRange(1, lastColumn + 1, sheet.getMaxRows(), 1).setNumberFormat('@');
+  }
+
   Logger.log('商品管理試算表：' + ss.getUrl());
-  Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' +
-    ss.getSheetByName(CONFIG.SHEETS.PRODUCTS).getSheetId());
+  Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   return ss.getUrl();
 }
 
