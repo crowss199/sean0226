@@ -135,7 +135,8 @@ function isValidMallUrl(value){
   if(!raw)return false;
   try{
     const url=new URL(raw);
-    return url.protocol==="https:"&&url.hostname==="mall.iopenmall.tw";
+    const allowedHosts=["mall.iopenmall.tw","17url.cc","www.17url.cc"];
+    return url.protocol==="https:"&&allowedHosts.includes(url.hostname);
   }catch(error){return false}
 }
 
