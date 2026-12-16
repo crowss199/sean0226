@@ -12,7 +12,7 @@ const CONFIG = {
     ITEMS: 'OrderItems'
   },
   HEADERS: {
-    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active'],
+    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl'],
     Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status', 'requestId'],
     OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal']
   }
@@ -101,19 +101,47 @@ function doPost(e) {
 
 function getProducts_() {
   const sheet = getSpreadsheet_().getSheetByName(CONFIG.SHEETS.PRODUCTS);
-  if (!sheet || sheet.getLastRow() < 2) return [];
+  if (!sheet) throw new Error('找不到 Products 工作表');
 
-  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 7).getDisplayValues();
+  // 舊試算表會自動新增 mallUrl 欄，不需重建試算表，也不會影響原有商品資料。
+  let lastColumn = Math.max(sheet.getLastColumn(), 1);
+  let headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]
+    .map(value => String(value).trim());
+  if (!headers.includes('mallUrl')) {
+    lastColumn += 1;
+    sheet.getRange(1, lastColumn).setValue('mallUrl');
+    sheet.getRange(1, lastColumn).setNumberFormat('@');
+    headers.push('mallUrl');
+  }
+
+  if (sheet.getLastRow() < 2) return [];
+  const col = name => headers.indexOf(name);
+  const barcodeCol = col('barcode');
+  const nameCol = col('name');
+  const categoryCol = col('category');
+  const priceCol = col('price');
+  const stockCol = col('stock');
+  const imageCol = col('image');
+  const activeCol = col('active');
+  const mallUrlCol = col('mallUrl');
+
+  if ([barcodeCol, nameCol, priceCol, stockCol].some(index => index < 0)) {
+    throw new Error('Products 欄位名稱不完整，請勿更改第一列欄位名稱');
+  }
+
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, headers.length).getDisplayValues();
   return rows.filter(row => {
-    const active = String(row[6]).trim().toLowerCase();
-    return row[0] && row[1] && (active === '' || active === 'true' || active === 'yes' || active === '是' || active === '1');
+    const active = activeCol < 0 ? '' : String(row[activeCol]).trim().toLowerCase();
+    return row[barcodeCol] && row[nameCol] &&
+      (active === '' || active === 'true' || active === 'yes' || active === '是' || active === '1');
   }).map(row => ({
-    barcode: String(row[0]).trim(),
-    name: String(row[1]).trim(),
-    category: String(row[2]).trim(),
-    price: Number(row[3]) || 0,
-    stock: Math.max(0, Number(row[4]) || 0),
-    image: String(row[5]).trim()
+    barcode: String(row[barcodeCol]).trim(),
+    name: String(row[nameCol]).trim(),
+    category: categoryCol < 0 ? '' : String(row[categoryCol]).trim(),
+    price: Number(row[priceCol]) || 0,
+    stock: Math.max(0, Number(row[stockCol]) || 0),
+    image: imageCol < 0 ? '' : String(row[imageCol]).trim(),
+    mallUrl: mallUrlCol < 0 ? '' : String(row[mallUrlCol]).trim()
   }));
 }
 
@@ -230,6 +258,19 @@ function createOrder_(payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+/**
+ * 取得商品管理試算表網址。可在 Apps Script 編輯器執行此函式，
+ * 再從「執行記錄」複製網址，用來開啟 Products 商品管理工作表。
+ */
+function logProductManagementUrl() {
+  const ss = getSpreadsheet_();
+  Logger.log('商品管理試算表：' + ss.getUrl());
+  Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' +
+    ss.getSheetByName(CONFIG.SHEETS.PRODUCTS).getSheetId());
+  return ss.getUrl();
 }
 
 function getSpreadsheet_() {
