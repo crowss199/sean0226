@@ -1,0 +1,60 @@
+# Google 試算表串接設定｜雲樹文具工作室
+
+本專案已放入 Apps Script 程式：`apps-script/Code.gs`。GitHub Pages 本身是靜態網站，Google 試算表資料與扣庫存必須透過 Apps Script Web App 執行。
+
+## A. 建立商品／訂單試算表
+
+1. 登入要管理官網訂單的 Google 帳號。
+2. 開啟 https://script.google.com/ ，建立「新專案」。
+3. 將本資料夾的 `apps-script/Code.gs` 全部貼到 Apps Script 編輯器，儲存。
+4. 在上方函式清單選擇 `setupSpreadsheet`，按「執行」並完成 Google 權限授權。
+5. 開啟「執行記錄」，複製輸出的 Google 試算表網址。程式會建立三張工作表：Products、Orders、OrderItems。
+
+## B. 填入商品資料
+
+在 Products 工作表第 1 列欄位名稱不要更動，從第 2 列開始新增商品：
+
+| 欄位 | 說明 |
+|---|---|
+| barcode | 國際條碼，建議先將整欄設為純文字 |
+| name | 商品名稱 |
+| category | 商品分類 |
+| price | 售價（新台幣） |
+| stock | 官網可售庫存 |
+| image | 商品圖片網址，可留白 |
+| active | TRUE 顯示商品；FALSE 隱藏商品 |
+
+商品上架、價格與庫存都在這張 Products 工作表管理。這是官網獨立庫存，不含門市銷售。
+
+## C. 部署 Apps Script Web App
+
+1. 在 Apps Script 右上角按「部署」→「新增部署」。
+2. 類型選「網頁應用程式」。
+3. 執行身分選「我」。
+4. 存取權選「所有人」（官網訪客需能讀取公開商品並送出訂單）。
+5. 按「部署」，複製結尾為 `/exec` 的網頁應用程式網址。
+
+此網址是公開訂單入口。不要把 Google 試算表設為公開編輯；訪客只透過程式讀取上架商品及新增訂單。Apps Script 程式會在伺服器端核對最新價格和庫存，並使用 LockService 排隊處理下單，避免同時購買造成庫存超賣。
+
+## D. 將 API 網址接到官網
+
+1. 回到 GitHub 的 `crowss199/sean0226` Repository。
+2. 開啟 `index.html`，按鉛筆編輯。
+3. 找到 `const CONFIG={apiUrl:"",iopenUrl:` 這一行。
+4. 將 `apiUrl:""` 改為 `apiUrl:"你的 Apps Script /exec 網址"`，保留雙引號。
+5. Commit changes。等 GitHub Pages 部署完成後，重新整理官網。
+
+## E. 訂單如何處理
+
+顧客送出訂單後：
+- Orders：一筆訂單主檔，狀態為「待確認」。
+- OrderItems：訂單內每個商品各一列。
+- Products：按試算表中的最新庫存扣除數量。
+- 訂單不提供線上金流，也沒有 Excel 匯出功能。
+- iOPEN Mall 僅保留官網導流連結；不包含賣貨便。
+
+## 注意
+
+- 此架構的庫存只供官網使用，不會記錄或扣除門市銷售。
+- 上架商品資料會公開顯示在網站，請不要在 Products 放置成本、供應商或其他機密欄位。
+- 正式營運前，先用一項測試商品做小額測試訂單，確認 Orders、OrderItems 與 Products 庫存均正確，再開放顧客使用。
