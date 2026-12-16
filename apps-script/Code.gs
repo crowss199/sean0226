@@ -13,7 +13,7 @@ const CONFIG = {
   },
   HEADERS: {
     Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active'],
-    Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status'],
+    Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status', 'requestId'],
     OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal']
   }
 };
@@ -126,7 +126,26 @@ function createOrder_(payload) {
     const orderSheet = ss.getSheetByName(CONFIG.SHEETS.ORDERS);
     const itemSheet = ss.getSheetByName(CONFIG.SHEETS.ITEMS);
     if (!productSheet || !orderSheet || !itemSheet) {
-      throw new Error('試算表工作表不完整，請重新執行 setupSpreadsheet()');
+      throw new Error('試算表工作表不完整，請先確認 Products、Orders、OrderItems 三張工作表');
+    }
+
+    // 每筆請求使用固定 requestId；即使瀏覽器逾時後重送，也不得重複建立訂單或扣庫存。
+    const requestId = String(payload.requestId || '').trim().slice(0, 120);
+    const requestIdColumn = ensureRequestIdColumn_(orderSheet);
+    if (requestId) {
+      const lastOrderRow = orderSheet.getLastRow();
+      if (lastOrderRow >= 2) {
+        const existingIds = orderSheet.getRange(2, requestIdColumn, lastOrderRow - 1, 1).getDisplayValues();
+        const existingIndex = existingIds.findIndex(row => row[0] === requestId);
+        if (existingIndex !== -1) {
+          const existingRow = existingIndex + 2;
+          return {
+            orderId: orderSheet.getRange(existingRow, 1).getDisplayValue(),
+            total: Number(orderSheet.getRange(existingRow, 7).getValue()) || 0,
+            duplicateRequest: true
+          };
+        }
+      }
     }
 
     const customer = payload.customer || {};
@@ -195,8 +214,9 @@ function createOrder_(payload) {
     // 先完成資料記錄，再扣庫存；所有下單程序由 ScriptLock 序列化，避免同時超賣。
     orderSheet.appendRow([
       orderId, createdAt, safeCellText_(name), safeCellText_(phone),
-      safeCellText_(email), safeCellText_(note), total, '待確認'
+      safeCellText_(email), safeCellText_(note), total, '待確認', ''
     ]);
+    const orderRow = orderSheet.getLastRow();
     validatedItems.forEach(row => row[0] = orderId);
     itemSheet.getRange(itemSheet.getLastRow() + 1, 1, validatedItems.length, 6).setValues(validatedItems);
 
@@ -204,6 +224,8 @@ function createOrder_(payload) {
       productSheet.getRange(change.rowNumber, 5).setValue(change.newStock);
     });
 
+    // 所有資料及庫存均成功更新後，才登記 requestId，供逾時重試時查重。
+    if (requestId) orderSheet.getRange(orderRow, requestIdColumn).setValue(requestId);
     return { orderId: orderId, total: total };
   } finally {
     lock.releaseLock();
@@ -230,13 +252,24 @@ function jsonOutput_(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function ensureRequestIdColumn_(orderSheet) {
+  const lastColumn = Math.max(orderSheet.getLastColumn(), 1);
+  const headers = orderSheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0];
+  let column = headers.indexOf('requestId') + 1;
+  if (!column) {
+    column = lastColumn + 1;
+    orderSheet.getRange(1, column).setValue('requestId');
+    orderSheet.getRange(1, column, orderSheet.getMaxRows(), 1).setNumberFormat('@');
+  }
+  return column;
+}
+
 function postMessageOutput_(data) {
   const serialized = JSON.stringify(data).replace(/</g, '\\u003c');
   const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' +
-    '<script>window.parent.postMessage(' + serialized + ',' +
+    '<script>window.top.postMessage(' + serialized + ',' +
     JSON.stringify(CONFIG.WEBSITE_ORIGIN) + ');</script></body></html>';
   return HtmlService.createHtmlOutput(html)
-    // 官網透過隱藏 iframe 提交訂單；允許 GitHub Pages 嵌入此回應頁，
-    // 否則瀏覽器可能擋下 iframe，前端就會一直等到逾時。
+    // 訂單回覆要從最外層 Apps Script 頁框傳回 GitHub Pages 官網。
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
