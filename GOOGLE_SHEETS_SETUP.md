@@ -163,3 +163,45 @@
 ### 5. 日常修改
 
 日後只要在這三張工作表新增或修改資料，並把 active 設為 TRUE／FALSE，即可控制官網顯示內容。儲存試算表後官網下次讀取時就會取得新內容，不需要重新部署。只有修改 Apps Script 程式時才需要重新部署。
+
+
+## K. 買家留言表單與 Email 通知
+
+官網「買家留言」讓訪客填寫姓名、Email 和留言內容。留言不會公開顯示在網站；系統會寄到 Contact 工作表所設定的客服信箱，並將內容留存在 Messages 工作表。
+
+### 1. 設定收件信箱
+
+在 `Contact` 工作表，確認有一列是店家收件信箱：
+
+| 欄位 | 填寫方式 |
+|---|---|
+| active | TRUE |
+| sortOrder | 可填 1 或其他順序 |
+| label | EMAIL 或 電子郵件（也可沿用其他名稱，只要 value 或 url 有有效 Email） |
+| value | 店家完整 Email，例如 shop@example.com |
+| url | 可填 `mailto:shop@example.com`；若 value 已經是完整 Email，可留白 |
+
+網站會把這個 Email 作為買家留言通知收件地址。請使用你確實能收信的信箱，並確認只公開你願意讓顧客看到的聯絡資訊。
+
+### 2. 建立留言紀錄表
+
+在 Apps Script 函式選單執行 `logProductManagementUrl()`。程式會自動建立 `Messages` 工作表，欄位為：`createdAt`、`name`、`email`、`message`、`recipient`、`status`。買家送出的留言會保存在這裡，狀態欄會記錄已寄送或寄送失敗。
+
+### 3. 授權寄送 Email
+
+1. 先儲存最新版 `apps-script/Code.gs`。
+2. 確認 Contact 工作表已填好收件信箱。
+3. 在 Apps Script 函式選單選擇 `authorizeMessageNotifications`，按「執行」。
+4. 第一次執行時，依 Google 畫面完成權限授權。這個函式只檢查寄信權限與每日可寄送額度，不會寄出測試郵件。
+
+留言通知由這個 Apps Script 專案的 Google 帳號透過 Google Apps Script MailApp 寄出。Google 郵件服務有每日寄送額度，額度用完時表單會提示稍後再試。
+
+### 4. 重新部署
+
+在 Apps Script 按「部署」→「管理部署作業」→ 編輯目前的 Web App → 版本選「新增版本」→「部署」。沿用既有的 `/exec` 網址，不需要修改官網的 API 網址。
+
+### 5. 買家如何留言
+
+買家在官網「買家留言」填寫姓名、Email 及留言內容，按「送出留言」。成功後系統會顯示送出成功；店家會收到通知 Email，郵件的回覆地址會設為買家填寫的 Email，方便直接回覆。留言也會同步保存在 Messages 工作表。
+
+表單有基本的機器人隱藏欄位及同一 Email 每 60 秒一次的提交限制；這是基本防護，並非完整 CAPTCHA。請定期檢查 Messages 工作表，避免漏看通知郵件。
