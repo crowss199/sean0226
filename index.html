@@ -113,6 +113,8 @@ nav{gap:20px}
 .contact-card{background:#fffaf4;border:1px solid #e4d6c8;padding:20px 22px;min-height:115px}
 .contact-label{font-size:11px;letter-spacing:2px;color:#a08069;margin-bottom:9px}
 .contact-value{font-size:14px;line-height:1.8;color:#50382c;overflow-wrap:anywhere}
+.contact-email-value{color:inherit;text-decoration:none;border-bottom:1px solid #c8a88d;padding-bottom:2px}
+.contact-email-value:hover{color:#8d6247}
 .contact-action{display:inline-block;margin-top:12px;color:#8d6247;font-size:11px;border-bottom:1px solid #c8a88d;padding-bottom:3px}
 @media(max-width:760px){nav{gap:12px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:11px}}
 @media(max-width:560px){nav{display:flex}.announcement-list,.contact-grid{grid-template-columns:1fr}.announcement-card{padding:18px}.faq-item summary{padding:16px}.faq-answer{padding:0 16px 17px}}
@@ -275,10 +277,18 @@ function renderSiteContent(){
     ? contacts.map(item=>{
       const href=safeContactHref(item.url);
       const external=href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':"";
+      const isEmail=href.toLowerCase().startsWith("mailto:");
+      const emailFromUrl=isEmail?href.slice(7).split("?")[0]:"";
+      const displayValue=isEmail
+        ? (String(item.value||"").includes("@")?String(item.value).trim():emailFromUrl)
+        : item.value;
+      const valueHtml=isEmail
+        ? '<a class="contact-email-value" href="'+escapeHTML(href)+'">'+escapeHTML(displayValue)+'</a>'
+        : escapeHTML(displayValue);
       return '<article class="contact-card">'+
         '<div class="contact-label">'+escapeHTML(item.label)+'</div>'+
-        '<div class="contact-value">'+escapeHTML(item.value)+'</div>'+
-        (href?'<a class="contact-action" href="'+escapeHTML(href)+'"'+external+'>前往聯絡　→</a>':"")+
+        '<div class="contact-value">'+valueHtml+'</div>'+
+        (!isEmail&&href?'<a class="contact-action" href="'+escapeHTML(href)+'"'+external+'>前往聯絡　→</a>':"")+
       '</article>';
     }).join("")
     : '<p class="content-empty">聯絡資訊整理中。</p>';
