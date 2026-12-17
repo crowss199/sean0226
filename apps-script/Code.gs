@@ -12,7 +12,8 @@ const CONFIG = {
     ITEMS: 'OrderItems',
     ANNOUNCEMENTS: 'Announcements',
     FAQ: 'FAQ',
-    CONTACT: 'Contact'
+    CONTACT: 'Contact',
+    MESSAGES: 'Messages'
   },
   HEADERS: {
     Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'],
@@ -20,7 +21,8 @@ const CONFIG = {
     OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal'],
     Announcements: ['active', 'sortOrder', 'title', 'content', 'startDate', 'endDate'],
     FAQ: ['active', 'sortOrder', 'question', 'answer'],
-    Contact: ['active', 'sortOrder', 'label', 'value', 'url']
+    Contact: ['active', 'sortOrder', 'label', 'value', 'url'],
+    Messages: ['createdAt', 'name', 'email', 'message', 'recipient', 'status']
   }
 };
 
@@ -86,17 +88,30 @@ function doGet(e) {
 
 function doPost(e) {
   let requestId = '';
+  let responseSource = 'YUNSHU_ORDER';
   try {
     const raw = e && e.parameter && e.parameter.payload;
-    if (!raw) throw new Error('缺少訂單資料');
+    if (!raw) throw new Error('缺少表單資料');
     const payload = JSON.parse(raw);
     requestId = String(payload.requestId || (e.parameter && e.parameter.requestId) || '');
+
+    if (payload.action === 'sendMessage') {
+      responseSource = 'YUNSHU_MESSAGE';
+      const result = createCustomerMessage_(payload);
+      return postMessageOutput_({
+        source: responseSource,
+        success: true,
+        message: '留言已成功送出，謝謝你的聯絡！',
+        messageId: result.messageId
+      });
+    }
+
     if (payload.action !== 'createOrder') throw new Error('不支援的操作');
     if (payload.website) throw new Error('無效的訂單');
 
     const result = createOrder_(payload);
     return postMessageOutput_({
-      source: 'YUNSHU_ORDER',
+      source: responseSource,
       requestId: requestId,
       success: true,
       orderId: result.orderId,
@@ -104,10 +119,10 @@ function doPost(e) {
     });
   } catch (err) {
     return postMessageOutput_({
-      source: 'YUNSHU_ORDER',
+      source: responseSource === 'YUNSHU_MESSAGE' ? responseSource : 'YUNSHU_ORDER',
       requestId: requestId || String((e && e.parameter && e.parameter.requestId) || ''),
       success: false,
-      message: err.message || '訂單送出失敗'
+      message: err.message || '送出失敗'
     });
   }
 }
@@ -362,12 +377,132 @@ function logProductManagementUrl() {
   ensureHeadersSheet_(ss, CONFIG.SHEETS.ANNOUNCEMENTS, CONFIG.HEADERS.Announcements);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.CONTACT, CONFIG.HEADERS.Contact);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.MESSAGES, CONFIG.HEADERS.Messages);
 
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
   Logger.log('Q&A 管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.FAQ).getSheetId());
   Logger.log('聯絡方式管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.CONTACT).getSheetId());
+  Logger.log('買家留言紀錄工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.MESSAGES).getSheetId());
   return ss.getUrl();
+}
+
+
+/**
+ * 讀取 Contact 工作表的公開客服 Email，作為留言通知收件匣。
+ * label 請填 EMAIL、Email 或 電子郵件；value 填完整信箱。
+ */
+function getMessageRecipient_() {
+  const ss = getSpreadsheet_();
+  const sheet = ss.getSheetByName(CONFIG.SHEETS.CONTACT);
+  if (!sheet || sheet.getLastRow() < 2) {
+    throw new Error('請先在 Contact 工作表設定收件 Email');
+  }
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getDisplayValues();
+  for (let i = 0; i < rows.length; i++) {
+    const active = String(rows[i][0] || '').trim().toLowerCase();
+    const label = String(rows[i][2] || '').trim().toLowerCase();
+    const value = String(rows[i][3] || '').trim();
+    const url = String(rows[i][4] || '').trim();
+    const enabled = active === 'true' || active === 'yes' || active === '是' || active === '1';
+    if (!enabled || !/(email|e-mail|電子郵件|電子信箱|客服信箱)/i.test(label)) continue;
+    const fromUrl = /^mailto:/i.test(url) ? url.replace(/^mailto:/i, '').split('?')[0].trim() : '';
+    const email = (value.indexOf('@') >= 0 ? value : fromUrl).trim();
+    if (/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return email;
+  }
+  throw new Error('找不到有效的收件信箱。請在 Contact 工作表新增一列：active=TRUE、label=EMAIL、value=你的信箱');
+}
+
+function cleanMessageText_(value, maxLength) {
+  return String(value == null ? '' : value)
+    .replace(/\\r\\n?/g, '\\n')
+    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function createCustomerMessage_(payload) {
+  // Honeypot：一般訪客不會看到或填寫 website 欄位。
+  if (String(payload.website || '').trim()) throw new Error('表單驗證失敗，請重新整理後再試');
+  const name = cleanMessageText_(payload.name, 80);
+  const email = cleanMessageText_(payload.email, 254).toLowerCase();
+  const message = cleanMessageText_(payload.message, 3000);
+  if (!name) throw new Error('請填寫姓名或稱呼');
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('請填寫正確的 Email 地址');
+  if (message.length < 2) throw new Error('留言內容至少需要 2 個字');
+  if (message.length > 3000) throw new Error('留言內容不可超過 3000 個字');
+
+  const cache = CacheService.getScriptCache();
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email);
+  const throttleKey = 'guestbook_' + Utilities.base64EncodeWebSafe(digest);
+  if (cache.get(throttleKey)) throw new Error('這個 Email 剛剛已送出留言，請稍候 1 分鐘再試');
+
+  const recipient = getMessageRecipient_();
+  if (MailApp.getRemainingDailyQuota() < 1) {
+    throw new Error('目前已達 Google 郵件每日寄送額度，請稍後再試');
+  }
+
+  const ss = getSpreadsheet_();
+  const sheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.MESSAGES, CONFIG.HEADERS.Messages);
+  const now = new Date();
+  const createdAt = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+  const messageId = 'MSG' + Utilities.formatDate(now, 'Asia/Taipei', 'yyyyMMddHHmmss') +
+    String(Math.floor(Math.random() * 9000) + 1000);
+
+  // 先寫入試算表留底，即使郵件寄送失敗也保留留言內容。
+  sheet.appendRow([
+    createdAt,
+    safeCellText_(name),
+    safeCellText_(email),
+    safeCellText_(message),
+    recipient,
+    '準備寄送'
+  ]);
+  const rowNumber = sheet.getLastRow();
+
+  const subject = '【雲樹文具工作室】收到新的網站留言 ' + messageId;
+  const body = [
+    '雲樹文具工作室收到一筆新的網站留言。',
+    '',
+    '留言編號：' + messageId,
+    '留言時間：' + createdAt,
+    '買家姓名：' + name,
+    '買家 Email：' + email,
+    '',
+    '留言內容：',
+    message,
+    '',
+    '可直接回覆這封郵件與買家聯絡。'
+  ].join('\\n');
+
+  try {
+    MailApp.sendEmail({
+      to: recipient,
+      replyTo: email,
+      subject: subject,
+      body: body,
+      name: '雲樹文具工作室｜網站留言'
+    });
+    sheet.getRange(rowNumber, 6).setValue('已寄送');
+    cache.put(throttleKey, '1', 60);
+  } catch (mailError) {
+    sheet.getRange(rowNumber, 6).setValue('寄送失敗：' + cleanMessageText_(mailError.message, 180));
+    throw new Error('留言已保存，但通知 Email 寄送失敗：' + (mailError.message || '未知錯誤'));
+  }
+
+  return { messageId: messageId };
+}
+
+/**
+ * 首次啟用留言通知前，請在 Apps Script 編輯器手動執行一次。
+ * 這會要求授權 MailApp 寄信權限，不會寄出測試郵件。
+ */
+function authorizeMessageNotifications() {
+  const recipient = getMessageRecipient_();
+  const quota = MailApp.getRemainingDailyQuota();
+  Logger.log('留言通知收件信箱：' + recipient);
+  Logger.log('目前每日剩餘郵件收件者額度：' + quota);
+  return '郵件授權已完成，留言通知收件信箱已設定。';
 }
 
 function getSpreadsheet_() {
