@@ -238,9 +238,11 @@ async function loadSiteContent(){
     };
     renderSiteContent();
   }catch(error){
-    document.getElementById("announcementList").innerHTML='<p class="content-empty">公告資料暫時無法載入。</p>';
-    document.getElementById("faqList").innerHTML='<p class="content-empty">常見問題暫時無法載入。</p>';
-    document.getElementById("contactGrid").innerHTML='<p class="content-empty">聯絡資訊暫時無法載入。</p>';
+    const reason=error&&error.message?error.message:"請確認網路連線與 Apps Script 部署版本";
+    const detail='<br><small>系統訊息：'+escapeHTML(reason)+'</small>';
+    document.getElementById("announcementList").innerHTML='<p class="content-empty">公告資料暫時無法載入。請確認 Apps Script 已更新並重新部署。'+detail+'</p>';
+    document.getElementById("faqList").innerHTML='<p class="content-empty">常見問題暫時無法載入。請確認 Apps Script 已更新並重新部署。'+detail+'</p>';
+    document.getElementById("contactGrid").innerHTML='<p class="content-empty">聯絡資訊暫時無法載入。請確認 Apps Script 已更新並重新部署。'+detail+'</p>';
   }
 }
 function safeContactHref(raw){
