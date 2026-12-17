@@ -52,7 +52,7 @@ section{padding:70px 7vw}
 
 .card{background:var(--white);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px #5a3b2e12}
-.product-pic{height:190px;background:#f1e9e0;display:flex;align-items:center;justify-content:center;color:#967c69;font-family:Georgia,serif;font-size:17px;letter-spacing:2px;overflow:hidden}
+.product-pic{height:190px;background:#fffdf9;display:flex;align-items:center;justify-content:center;color:#967c69;font-family:Georgia,serif;font-size:17px;letter-spacing:2px;overflow:hidden}
 .product-image-button{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in;overflow:hidden}
 .product-image-button img{display:block;transition:transform .25s ease}
 .product-image-button:hover img{transform:scale(1.04)}
@@ -424,7 +424,7 @@ function renderProducts(){
     const images=getProductImages(product);
     const firstImage=images[0]||"";
     const image=firstImage
-      ? '<button class="product-image-button" type="button" data-images="'+escapeHTML(JSON.stringify(images))+'" data-image="'+escapeHTML(firstImage)+'" data-alt="'+escapeHTML(product.name)+'" aria-label="查看 '+escapeHTML(product.name)+' 的 '+images.length+' 張照片"><img src="'+escapeHTML(firstImage)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button>'+(images.length>1?'<span class="image-count-badge">照片 '+images.length+' 張</span>':'')
+      ? '<button class="product-image-button" type="button" data-images="'+escapeHTML(JSON.stringify(images))+'" data-image="'+escapeHTML(firstImage)+'" data-alt="'+escapeHTML(product.name)+'" aria-label="查看 '+escapeHTML(product.name)+' 的 '+images.length+' 張照片"><img src="'+escapeHTML(firstImage)+'" alt="'+escapeHTML(product.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fffdf9;padding:8px"></button>'+(images.length>1?'<span class="image-count-badge">照片 '+images.length+' 張</span>':'')
       : escapeHTML(product.category||"YUNSHU");
     return '<article class="card">'+
       '<div class="product-pic">'+image+'</div>'+
