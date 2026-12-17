@@ -399,24 +399,36 @@ function getMessageRecipient_() {
     throw new Error('請先在 Contact 工作表設定收件 Email');
   }
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getDisplayValues();
-  for (let i = 0; i < rows.length; i++) {
-    const active = String(rows[i][0] || '').trim().toLowerCase();
-    const label = String(rows[i][2] || '').trim().toLowerCase();
-    const value = String(rows[i][3] || '').trim();
-    const url = String(rows[i][4] || '').trim();
+  const candidates = rows.filter(row => {
+    const active = String(row[0] || '').trim().toLowerCase();
+    const label = String(row[2] || '').trim().toLowerCase();
+    const value = String(row[3] || '').trim();
+    const url = String(row[4] || '').trim();
     const enabled = active === 'true' || active === 'yes' || active === '是' || active === '1';
-    if (!enabled || !/(email|e-mail|電子郵件|電子信箱|客服信箱)/i.test(label)) continue;
+    return enabled && (
+      /(email|e-mail|電子郵件|電子信箱|客服信箱)/i.test(label) ||
+      value.indexOf('@') >= 0 ||
+      /^mailto:/i.test(url)
+    );
+  }).sort((a, b) => {
+    const aLabel = /(email|e-mail|電子郵件|電子信箱|客服信箱)/i.test(String(a[2] || '')) ? 0 : 1;
+    const bLabel = /(email|e-mail|電子郵件|電子信箱|客服信箱)/i.test(String(b[2] || '')) ? 0 : 1;
+    return aLabel - bLabel;
+  });
+  for (let i = 0; i < candidates.length; i++) {
+    const value = String(candidates[i][3] || '').trim();
+    const url = String(candidates[i][4] || '').trim();
     const fromUrl = /^mailto:/i.test(url) ? url.replace(/^mailto:/i, '').split('?')[0].trim() : '';
     const email = (value.indexOf('@') >= 0 ? value : fromUrl).trim();
-    if (/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return email;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return email;
   }
-  throw new Error('找不到有效的收件信箱。請在 Contact 工作表新增一列：active=TRUE、label=EMAIL、value=你的信箱');
+  throw new Error('找不到有效的收件信箱。請在 Contact 工作表設定 EMAIL、電子郵件或 mailto 連結');
 }
 
 function cleanMessageText_(value, maxLength) {
   return String(value == null ? '' : value)
-    .replace(/\\r\\n?/g, '\\n')
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .trim()
     .slice(0, maxLength);
 }
@@ -428,7 +440,7 @@ function createCustomerMessage_(payload) {
   const email = cleanMessageText_(payload.email, 254).toLowerCase();
   const message = cleanMessageText_(payload.message, 3000);
   if (!name) throw new Error('請填寫姓名或稱呼');
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('請填寫正確的 Email 地址');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('請填寫正確的 Email 地址');
   if (message.length < 2) throw new Error('留言內容至少需要 2 個字');
   if (message.length > 3000) throw new Error('留言內容不可超過 3000 個字');
 
@@ -473,7 +485,7 @@ function createCustomerMessage_(payload) {
     message,
     '',
     '可直接回覆這封郵件與買家聯絡。'
-  ].join('\\n');
+  ].join('\n');
 
   try {
     MailApp.sendEmail({
