@@ -1,13 +1,14 @@
 # 雲樹文具工作室官網
 
 品牌：雲樹文具工作室  
-風格：黑白日系極簡  
+風格：日系奶茶咖啡棕  
 部署平台：GitHub Pages  
 商品資料與庫存：Google 試算表 + Apps Script  
 購買方式：各商品分別連結至自己的 iOPEN Mall 商品頁
 
 ## 網站功能
 - 商品分類、商品搜尋
+- 可編輯最新公告、常見問答及聯絡方式，內容由 Google 試算表同步
 - 每項商品最多可設定 6 張圖片，點擊商品圖片可開啟相簿、切換照片或點選縮圖
 - 由 Google 試算表 Products 工作表讀取商品、價格、官網庫存及個別賣場網址
 - 每項商品卡片只連結到該商品自己的 iOPEN Mall 網址（支援 mall.iopenmall.tw 原始網址及 17url.cc 短網址）
@@ -29,3 +30,7 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 
 ## 商品資料同步
 網站從 `apps-script/Code.gs` 的 `doGet?action=products` 讀取 Products 工作表。請保留 `index.html` 的 Apps Script `CONFIG.apiUrl`。
+
+## 公告、問與答及聯絡方式
+
+官網已加入「最新公告」、「問與答」及「聯絡我們」區塊，均由 Google 試算表的 Announcements、FAQ、Contact 工作表管理。手機版導覽列也可直接開啟這三個區塊。詳細設定請參閱 `GOOGLE_SHEETS_SETUP.md`。
