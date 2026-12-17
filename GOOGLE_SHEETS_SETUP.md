@@ -110,3 +110,56 @@
 新版官網支援每項商品最多 6 張圖片。請在 Products 工作表同一列依序填入：`image`、`image2`、`image3`、`image4`、`image5`、`image6`，每個欄位放一張圖片的完整網址；沒有使用的欄位可留白。商品卡會顯示第一張圖片，點擊後可在相簿中使用左右箭頭或下方縮圖切換其他照片。
 
 若原本的 Apps Script 專案尚未更新，請先將 Repository 中最新版 `apps-script/Code.gs` 全部貼回原專案並儲存，再到「部署」→「管理部署作業」→ 編輯目前的 Web App → 版本選「新增版本」→「部署」。更新後第一次讀取商品資料時，程式會自動在 Products 最右側補上缺少的 `image2` 至 `image6` 欄位。請使用可公開讀取的圖片網址，並在手機或無痕視窗測試圖片是否能正常開啟。
+
+
+## J. 編輯官網公告、問與答及聯絡方式
+
+這三個區塊由 Google 試算表管理，不需要直接修改 HTML。
+
+### 1. 同步 Apps Script 並建立工作表
+
+1. 開啟原本的 Google Apps Script 專案。
+2. 將 GitHub 最新版 `apps-script/Code.gs` 全部貼入並取代舊程式，儲存。
+3. 在函式選單選擇 `logProductManagementUrl`，按「執行」。
+4. 回到原本的 Google 試算表，確認新增 `Announcements`、`FAQ`、`Contact` 三張工作表。
+5. 在 Apps Script 按「部署」→「管理部署作業」→ 編輯目前的 Web App → 版本選「新增版本」→「部署」。沿用原本的 `/exec` 網址，不必修改官網 API 網址。
+
+### 2. Announcements（公告管理）
+
+| 欄位 | 填寫方式 |
+|---|---|
+| active | TRUE 顯示；FALSE 隱藏 |
+| sortOrder | 顯示順序，填 1、2、3… |
+| title | 公告標題 |
+| content | 公告內容，可換行 |
+| startDate | 開始日期，格式 YYYY-MM-DD；留白代表立即開始 |
+| endDate | 結束日期，格式 YYYY-MM-DD；留白代表不設定期限 |
+
+只有 active 為 TRUE 且在日期範圍內的公告才會顯示。
+
+### 3. FAQ（問與答管理）
+
+| 欄位 | 填寫方式 |
+|---|---|
+| active | TRUE 顯示；FALSE 隱藏 |
+| sortOrder | 顯示順序，填 1、2、3… |
+| question | 常見問題 |
+| answer | 回答內容，可換行 |
+
+每一列就是一組問與答，官網會顯示成可展開的問題清單。
+
+### 4. Contact（聯絡方式管理）
+
+| 欄位 | 填寫方式 |
+|---|---|
+| active | TRUE 顯示；FALSE 隱藏 |
+| sortOrder | 顯示順序，填 1、2、3… |
+| label | 項目名稱，例如 LINE 官方帳號、客服電話、Email、Facebook、Instagram、門市地址、營業時間 |
+| value | 顧客看到的內容，例如 LINE ID、電話、Email 或地址 |
+| url | 可填 `https://`、`tel:` 或 `mailto:` 連結；不需要連結可留白 |
+
+例如 LINE 官方帳號可將 label 填為「LINE 官方帳號」、value 填入帳號說明、url 填入 LINE 加入好友網址。電話 url 可填 `tel:+886...`，Email url 可填 `mailto:xxx@example.com`。只填希望公開給所有訪客看到的聯絡資訊。
+
+### 5. 日常修改
+
+日後只要在這三張工作表新增或修改資料，並把 active 設為 TRUE／FALSE，即可控制官網顯示內容。儲存試算表後官網下次讀取時就會取得新內容，不需要重新部署。只有修改 Apps Script 程式時才需要重新部署。
