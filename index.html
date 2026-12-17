@@ -34,13 +34,7 @@ nav a:hover{color:#b17e5b}
 .mall-link.outline{background:transparent;color:var(--ink)}
 .mall-link-disabled{background:#eee7df;color:#9a8b80;border:1px solid var(--line);cursor:default}
 .mall-link.outline:hover{background:var(--ink);color:#fffaf4}
-.hero{padding:90px 8vw 100px;min-height:440px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(115deg,#f0e5d9 0%,#e8d9ca 100%)}
-.hero-copy{max-width:720px;margin:0 auto}
 .eyebrow{font-size:11px;letter-spacing:4px;color:#967b68}
-.hero h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(38px,6vw,68px);font-weight:400;line-height:1.25;letter-spacing:3px;margin:20px 0;color:#493329}
-.hero p{color:#806b5e;line-height:2;font-size:14px}
-.cta{display:inline-block;background:#5a3b2e;color:#fffaf4;padding:14px 25px;font-size:12px;letter-spacing:2px;margin-top:22px;border:1px solid #5a3b2e;transition:all .2s}
-.cta:hover{background:transparent;color:#5a3b2e}
 section{padding:70px 7vw}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
 .section-head h2{font-family:Georgia,"Noto Serif TC",serif;font-weight:400;font-size:30px;margin:8px 0;color:#50382c}
@@ -97,7 +91,7 @@ footer{padding:35px 7vw;background:#493329;color:#fff8f1;display:flex;justify-co
 .footer-muted{color:#d2bfb0}
 .notice{padding:13px 5vw;background:#f5eee6;text-align:center;font-size:11px;color:#8b7667;border-bottom:1px solid var(--line)}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:65px 7vw}.about{grid-template-columns:1fr}}
-@media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:none}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.hero{min-height:0;padding:55px 7vw 60px}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}.top{font-size:10px}}
+@media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:flex;gap:12px;justify-content:space-between;overflow-x:auto;white-space:nowrap;margin-top:14px;padding-bottom:5px}nav a{font-size:11px;flex:0 0 auto}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}.top{font-size:10px}}
 
 nav{gap:20px}
 .content-section{background:#faf6f0}
@@ -132,9 +126,6 @@ nav{gap:20px}
 </header>
 <div class="notice">商品資訊與庫存由雲端試算表同步｜各商品賣場連結由管理者個別設定</div>
 <main>
-<section class="hero">
-  <div class="hero-copy"><div class="eyebrow">YUNSHU STATIONERY STUDIO</div><h1>讓日常書寫<br>回到簡單。</h1><p>挑選實用、耐看、值得每天使用的文具。<br>在每個平凡日子裡，留下剛剛好的質感。</p><a class="cta" href="#products">探索商品　→</a></div>
-</section>
 <section id="products">
   <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div></div>
   <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div>
