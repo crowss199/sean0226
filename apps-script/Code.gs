@@ -201,8 +201,8 @@ function getSiteContent_() {
     sortOrder: Number(row[1]) || 9999,
     title: String(row[2] || '').trim(),
     content: String(row[3] || '').trim(),
-    startDate: String(row[4] || '').trim().replace(/\\//g, '-'),
-    endDate: String(row[5] || '').trim().replace(/\\//g, '-')
+    startDate: String(row[4] || '').trim().replace(/\//g, '-'),
+    endDate: String(row[5] || '').trim().replace(/\//g, '-')
   })).filter(item => {
     const startOk = !item.startDate || item.startDate <= today;
     const endOk = !item.endDate || item.endDate >= today;
