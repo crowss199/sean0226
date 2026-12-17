@@ -98,13 +98,37 @@ footer{padding:35px 7vw;background:#493329;color:#fff8f1;display:flex;justify-co
 .notice{padding:13px 5vw;background:#f5eee6;text-align:center;font-size:11px;color:#8b7667;border-bottom:1px solid var(--line)}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:65px 7vw}.about{grid-template-columns:1fr}}
 @media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:none}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.hero{min-height:0;padding:55px 7vw 60px}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}.top{font-size:10px}}
+
+nav{gap:20px}
+.content-section{background:#faf6f0}
+.announcement-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.announcement-card{background:#fffdf9;border:1px solid #e8ddd2;padding:22px 24px}
+.announcement-card h3{font-family:Georgia,"Noto Serif TC",serif;font-size:19px;font-weight:400;color:#50382c;margin:0 0 12px}
+.announcement-date{font-size:10px;letter-spacing:1px;color:#aa907d;margin-bottom:10px}
+.announcement-body{font-size:13px;line-height:2;color:#806b5e;white-space:pre-line}
+.content-empty{font-size:13px;color:#9b897c;line-height:2}
+.faq-list{max-width:920px;border-top:1px solid #e8ddd2}
+.faq-item{border-bottom:1px solid #e8ddd2;background:#fffdf9}
+.faq-item summary{padding:19px 22px;cursor:pointer;list-style:none;color:#50382c;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"＋";font-size:20px;color:#a98263;flex:0 0 auto}
+.faq-item[open] summary:after{content:"－"}
+.faq-answer{padding:0 22px 20px;color:#806b5e;font-size:13px;line-height:2;white-space:pre-line}
+.contact-section{background:#f0e7dd}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.contact-card{background:#fffaf4;border:1px solid #e4d6c8;padding:20px 22px;min-height:115px}
+.contact-label{font-size:11px;letter-spacing:2px;color:#a08069;margin-bottom:9px}
+.contact-value{font-size:14px;line-height:1.8;color:#50382c;overflow-wrap:anywhere}
+.contact-action{display:inline-block;margin-top:12px;color:#8d6247;font-size:11px;border-bottom:1px solid #c8a88d;padding-bottom:3px}
+@media(max-width:760px){nav{gap:12px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:11px}}
+@media(max-width:560px){nav{display:none}.announcement-list,.contact-grid{grid-template-columns:1fr}.announcement-card{padding:18px}.faq-item summary{padding:16px}.faq-answer{padding:0 16px 17px}}
 </style>
 </head>
 <body>
 <div class="top"><span>雲樹文具工作室　｜　日常書寫與生活選物</span><span>簡約・實用・日常</span></div>
 <header>
   <a class="brand" href="#">雲樹文具工作室<small>YUNSHU STATIONERY STUDIO</small></a>
-  <nav><a href="#products">商品選購</a><a href="#about">關於我們</a></nav>
+  <nav><a href="#products">商品選購</a><a href="#announcements">最新公告</a><a href="#faq">問與答</a><a href="#contact">聯絡我們</a></nav>
 </header>
 <div class="notice">商品資訊與庫存由雲端試算表同步｜各商品賣場連結由管理者個別設定</div>
 <main>
@@ -115,6 +139,18 @@ footer{padding:35px 7vw;background:#493329;color:#fff8f1;display:flex;justify-co
   <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div></div>
   <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div>
   <div class="grid" id="productGrid"></div>
+</section>
+<section id="announcements" class="content-section">
+  <div class="section-head"><div><div class="eyebrow">LATEST NEWS</div><h2>最新公告</h2><p>活動消息與重要通知</p></div></div>
+  <div class="announcement-list" id="announcementList"><p class="content-empty">公告載入中…</p></div>
+</section>
+<section id="faq" class="content-section">
+  <div class="section-head"><div><div class="eyebrow">HELP & FAQ</div><h2>問與答</h2><p>常見問題與購物資訊</p></div></div>
+  <div class="faq-list" id="faqList"><p class="content-empty">常見問題載入中…</p></div>
+</section>
+<section id="contact" class="content-section contact-section">
+  <div class="section-head"><div><div class="eyebrow">CONTACT US</div><h2>聯絡方式</h2><p>有任何商品或服務問題，歡迎與我們聯絡</p></div></div>
+  <div class="contact-grid" id="contactGrid"><p class="content-empty">聯絡資訊載入中…</p></div>
 </section>
 <section id="about" class="about">
   <div><div class="eyebrow">ABOUT YUNSHU</div><h2>把喜歡的文具，<br>留在每天的生活裡。</h2></div>
@@ -196,6 +232,63 @@ function isValidMallUrl(value){
 
 function mallIcon(){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+}
+let siteContent={announcements:[],faqs:[],contacts:[]};
+async function loadSiteContent(){
+  const apiUrl=CONFIG.apiUrl;
+  if(!apiUrl)return;
+  try{
+    const data=await jsonp(apiUrl+"?action=siteContent");
+    if(!data||!data.success)throw new Error(data&&data.message?data.message:"讀取網站內容失敗");
+    siteContent={
+      announcements:Array.isArray(data.announcements)?data.announcements:[],
+      faqs:Array.isArray(data.faqs)?data.faqs:[],
+      contacts:Array.isArray(data.contacts)?data.contacts:[]
+    };
+    renderSiteContent();
+  }catch(error){
+    document.getElementById("announcementList").innerHTML='<p class="content-empty">公告資料暫時無法載入。</p>';
+    document.getElementById("faqList").innerHTML='<p class="content-empty">常見問題暫時無法載入。</p>';
+    document.getElementById("contactGrid").innerHTML='<p class="content-empty">聯絡資訊暫時無法載入。</p>';
+  }
+}
+function safeContactHref(raw){
+  const value=String(raw||"").trim();
+  if(value.startsWith("https://")||value.startsWith("mailto:")||value.startsWith("tel:"))return value;
+  return "";
+}
+function renderSiteContent(){
+  const announcements=siteContent.announcements;
+  document.getElementById("announcementList").innerHTML=announcements.length
+    ? announcements.map(item=>
+      '<article class="announcement-card">'+
+        '<div class="announcement-date">'+(item.startDate?escapeHTML(item.startDate):"雲樹文具工作室")+'</div>'+
+        '<h3>'+escapeHTML(item.title)+'</h3>'+
+        '<div class="announcement-body">'+escapeHTML(item.content)+'</div>'+
+      '</article>'
+    ).join("")
+    : '<p class="content-empty">目前沒有最新公告。</p>';
+
+  const faqs=siteContent.faqs;
+  document.getElementById("faqList").innerHTML=faqs.length
+    ? faqs.map(item=>
+      '<details class="faq-item"><summary>'+escapeHTML(item.question)+'</summary>'+
+      '<div class="faq-answer">'+escapeHTML(item.answer)+'</div></details>'
+    ).join("")
+    : '<p class="content-empty">常見問題整理中，歡迎透過下方聯絡方式詢問。</p>';
+
+  const contacts=siteContent.contacts;
+  document.getElementById("contactGrid").innerHTML=contacts.length
+    ? contacts.map(item=>{
+      const href=safeContactHref(item.url);
+      const external=href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':"";
+      return '<article class="contact-card">'+
+        '<div class="contact-label">'+escapeHTML(item.label)+'</div>'+
+        '<div class="contact-value">'+escapeHTML(item.value)+'</div>'+
+        (href?'<a class="contact-action" href="'+escapeHTML(href)+'"'+external+'>前往聯絡　→</a>':"")+
+      '</article>';
+    }).join("")
+    : '<p class="content-empty">聯絡資訊整理中。</p>';
 }
 let viewerImages=[];
 let viewerImageIndex=0;
@@ -299,6 +392,7 @@ function renderProducts(){
   }).join("");
 }
 loadProducts();
+loadSiteContent();
 </script>
 </body>
 </html>
