@@ -11,14 +11,16 @@ const CONFIG = {
     ORDERS: 'Orders',
     ITEMS: 'OrderItems',
     ANNOUNCEMENTS: 'Announcements',
-    FAQ: 'FAQ'
+    FAQ: 'FAQ',
+    CONTACT: 'Contact'
   },
   HEADERS: {
     Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'],
     Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status', 'requestId'],
     OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal'],
     Announcements: ['active', 'sortOrder', 'title', 'content', 'startDate', 'endDate'],
-    FAQ: ['active', 'sortOrder', 'question', 'answer']
+    FAQ: ['active', 'sortOrder', 'question', 'answer'],
+    Contact: ['active', 'sortOrder', 'label', 'value', 'url']
   }
 };
 
@@ -180,7 +182,13 @@ function getSiteContent_() {
   const ss = getSpreadsheet_();
   const announcementSheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.ANNOUNCEMENTS, CONFIG.HEADERS.Announcements);
   const faqSheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
+  const contactSheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.CONTACT, CONFIG.HEADERS.Contact);
   const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+
+  const isActive = value => {
+    const active = String(value || '').trim().toLowerCase();
+    return active === 'true' || active === 'yes' || active === '是' || active === '1';
+  };
 
   const announcementRows = announcementSheet.getLastRow() < 2 ? [] :
     announcementSheet.getRange(2, 1, announcementSheet.getLastRow() - 1, 6).getDisplayValues();
@@ -189,13 +197,12 @@ function getSiteContent_() {
     sortOrder: Number(row[1]) || 9999,
     title: String(row[2] || '').trim(),
     content: String(row[3] || '').trim(),
-    startDate: String(row[4] || '').trim().replace(/\//g, '-'),
-    endDate: String(row[5] || '').trim().replace(/\//g, '-')
+    startDate: String(row[4] || '').trim().replace(/\\//g, '-'),
+    endDate: String(row[5] || '').trim().replace(/\\//g, '-')
   })).filter(item => {
-    const enabled = item.active === 'true' || item.active === 'yes' || item.active === '是' || item.active === '1';
     const startOk = !item.startDate || item.startDate <= today;
     const endOk = !item.endDate || item.endDate >= today;
-    return enabled && item.title && item.content && startOk && endOk;
+    return isActive(item.active) && item.title && item.content && startOk && endOk;
   }).sort((a,b) => a.sortOrder-b.sortOrder);
 
   const faqRows = faqSheet.getLastRow() < 2 ? [] :
@@ -205,12 +212,21 @@ function getSiteContent_() {
     sortOrder: Number(row[1]) || 9999,
     question: String(row[2] || '').trim(),
     answer: String(row[3] || '').trim()
-  })).filter(item => {
-    const enabled = item.active === 'true' || item.active === 'yes' || item.active === '是' || item.active === '1';
-    return enabled && item.question && item.answer;
-  }).sort((a,b) => a.sortOrder-b.sortOrder);
+  })).filter(item => isActive(item.active) && item.question && item.answer)
+    .sort((a,b) => a.sortOrder-b.sortOrder);
 
-  return { announcements: announcements, faqs: faqs };
+  const contactRows = contactSheet.getLastRow() < 2 ? [] :
+    contactSheet.getRange(2, 1, contactSheet.getLastRow() - 1, 5).getDisplayValues();
+  const contacts = contactRows.map(row => ({
+    active: String(row[0]).trim().toLowerCase(),
+    sortOrder: Number(row[1]) || 9999,
+    label: String(row[2] || '').trim(),
+    value: String(row[3] || '').trim(),
+    url: String(row[4] || '').trim()
+  })).filter(item => isActive(item.active) && item.label && item.value)
+    .sort((a,b) => a.sortOrder-b.sortOrder);
+
+  return { announcements: announcements, faqs: faqs, contacts: contacts };
 }
 
 function createOrder_(payload) {
@@ -341,10 +357,12 @@ function logProductManagementUrl() {
   ensureProductColumns_(sheet);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.ANNOUNCEMENTS, CONFIG.HEADERS.Announcements);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.CONTACT, CONFIG.HEADERS.Contact);
 
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
   Logger.log('Q&A 管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.FAQ).getSheetId());
+  Logger.log('聯絡方式管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.CONTACT).getSheetId());
   return ss.getUrl();
 }
 
