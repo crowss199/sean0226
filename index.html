@@ -44,6 +44,12 @@ section{padding:70px 7vw}
 .tools input::placeholder{color:#ad9a8d}
 .tools select{padding:12px;border:1px solid var(--line);background:var(--white);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:28px}
+.product-page-button{min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);background:var(--white);color:var(--coffee);font-size:12px;cursor:pointer}
+.product-page-button:hover:not(:disabled),.product-page-button.active{background:var(--ink);border-color:var(--ink);color:#fffaf4}
+.product-page-button:disabled{opacity:.35;cursor:not-allowed}
+.product-page-info{width:100%;text-align:center;color:var(--muted);font-size:11px;margin-bottom:5px}
+
 .card{background:var(--white);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px #5a3b2e12}
 .product-pic{height:190px;background:#f1e9e0;display:flex;align-items:center;justify-content:center;color:#967c69;font-family:Georgia,serif;font-size:17px;letter-spacing:2px;overflow:hidden}
@@ -150,8 +156,9 @@ nav{gap:20px}
 </section>
 <section id="products">
   <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div></div>
-  <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">所有分類</option></select></div>
+  <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="currentProductPage=1;renderProducts()"><select id="category" onchange="currentProductPage=1;renderProducts()"><option value="">所有分類</option></select></div>
   <div class="grid" id="productGrid"></div>
+  <div class="product-pagination" id="productPagination" aria-label="商品分頁"></div>
 </section>
 
 <section id="guestbook" class="content-section guestbook-section">
@@ -361,6 +368,41 @@ document.addEventListener("keydown",event=>{
   if(event.key==="ArrowRight")changeViewerImage(1);
 });
 
+const PRODUCTS_PER_PAGE=24;
+let currentProductPage=1;
+
+function renderProductPagination(totalItems,totalPages){
+  const pagination=document.getElementById("productPagination");
+  if(!totalItems||totalPages<=1){
+    pagination.innerHTML=totalItems
+      ? '<div class="product-page-info">共 '+totalItems+' 項商品</div>'
+      : '';
+    return;
+  }
+  const buttons=[];
+  buttons.push('<div class="product-page-info">共 '+totalItems+' 項商品｜第 '+currentProductPage+' / '+totalPages+' 頁（每頁 '+PRODUCTS_PER_PAGE+' 項）</div>');
+  buttons.push('<button class="product-page-button" type="button" data-page="1" '+(currentProductPage===1?'disabled':'')+'>首頁</button>');
+  buttons.push('<button class="product-page-button" type="button" data-page="'+(currentProductPage-1)+'" '+(currentProductPage===1?'disabled':'')+'>上一頁</button>');
+  const windowSize=5;
+  let firstPage=Math.max(1,currentProductPage-Math.floor(windowSize/2));
+  let lastPage=Math.min(totalPages,firstPage+windowSize-1);
+  firstPage=Math.max(1,lastPage-windowSize+1);
+  for(let page=firstPage;page<=lastPage;page++){
+    buttons.push('<button class="product-page-button '+(page===currentProductPage?'active':'')+'" type="button" data-page="'+page+'" '+(page===currentProductPage?'aria-current="page"':'')+'>'+page+'</button>');
+  }
+  buttons.push('<button class="product-page-button" type="button" data-page="'+(currentProductPage+1)+'" '+(currentProductPage===totalPages?'disabled':'')+'>下一頁</button>');
+  buttons.push('<button class="product-page-button" type="button" data-page="'+totalPages+'" '+(currentProductPage===totalPages?'disabled':'')+'>末頁</button>');
+  pagination.innerHTML=buttons.join("");
+}
+
+document.getElementById("productPagination").addEventListener("click",event=>{
+  const button=event.target.closest("[data-page]");
+  if(!button||button.disabled)return;
+  currentProductPage=Number(button.dataset.page)||1;
+  renderProducts();
+  document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
 function renderProducts(){
   const query=document.getElementById("search").value.trim().toLowerCase();
   const category=document.getElementById("category").value;
@@ -369,11 +411,16 @@ function renderProducts(){
     (!category||product.category===category)
   );
   const grid=document.getElementById("productGrid");
+  const totalPages=Math.max(1,Math.ceil(filtered.length/PRODUCTS_PER_PAGE));
+  currentProductPage=Math.min(Math.max(1,currentProductPage),totalPages);
   if(!filtered.length){
     grid.innerHTML='<p>目前沒有符合條件的商品。</p>';
+    renderProductPagination(0,0);
     return;
   }
-  grid.innerHTML=filtered.map(product=>{
+  const startIndex=(currentProductPage-1)*PRODUCTS_PER_PAGE;
+  const pageProducts=filtered.slice(startIndex,startIndex+PRODUCTS_PER_PAGE);
+  grid.innerHTML=pageProducts.map(product=>{
     const images=getProductImages(product);
     const firstImage=images[0]||"";
     const image=firstImage
@@ -390,6 +437,7 @@ function renderProducts(){
         : '<span class="mall-link card-mall-link mall-link-disabled" aria-disabled="true">賣場網址尚未設定</span>')+
       '</div></article>';
   }).join("");
+  renderProductPagination(filtered.length,totalPages);
 }
 loadProducts();
 loadSiteContent();
