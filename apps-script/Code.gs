@@ -59,6 +59,16 @@ function setupSpreadsheet() {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || '';
+  const prefix = (e && e.parameter && e.parameter.prefix) || '';
+  const output = data => {
+    // JSONP 成功與錯誤都使用同一種回應，讓官網能顯示實際錯誤原因。
+    if (prefix && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(prefix)) {
+      return ContentService.createTextOutput(prefix + '(' + JSON.stringify(data) + ');')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return jsonOutput_(data);
+  };
+
   try {
     let result;
     if (action === 'products') {
@@ -66,17 +76,11 @@ function doGet(e) {
     } else if (action === 'siteContent') {
       result = { success: true, ...getSiteContent_() };
     } else {
-      return jsonOutput_({ success: false, message: 'Unknown action' });
+      return output({ success: false, message: '不支援的資料讀取項目：' + action });
     }
-    const prefix = (e.parameter && e.parameter.prefix) || '';
-    // 僅允許單一 JavaScript 函式名稱，供官網跨網域唯讀 JSONP 使用。
-    if (prefix && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(prefix)) {
-      return ContentService.createTextOutput(prefix + '(' + JSON.stringify(result) + ');')
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-    return jsonOutput_(result);
+    return output(result);
   } catch (err) {
-    return jsonOutput_({ success: false, message: err.message || '讀取資料失敗' });
+    return output({ success: false, message: err.message || '讀取資料失敗' });
   }
 }
 
