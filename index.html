@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="雲樹文具工作室｜簡約選品、日常文具。">
 <title>雲樹文具工作室</title>
+<link rel="icon" type="image/webp" href="assets/yunshu-logo.webp">
 <style>
 :root{
   --ink:#493329;
@@ -21,9 +22,9 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit}
-header{padding:24px 5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:rgba(250,246,240,.96);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.brand{font-family:Georgia,"Noto Serif TC",serif;font-size:25px;letter-spacing:3px;color:#4b3328}
-.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:3px;color:var(--muted);margin-top:5px}
+header{padding:12px 5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:rgba(250,246,240,.96);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:inline-flex;align-items:center;flex:0 0 auto}
+.brand-logo{display:block;width:86px;height:86px;object-fit:contain}
 nav{display:flex;gap:28px;font-size:13px;color:#765b4c}
 nav a{transition:color .2s}
 nav a:hover{color:#b17e5b}
@@ -95,7 +96,7 @@ section{padding:70px 7vw}
 footer{padding:35px 7vw;background:#493329;color:#fff8f1;display:flex;justify-content:space-between;gap:20px;font-size:12px}
 .footer-muted{color:#d2bfb0}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:65px 7vw}.about{grid-template-columns:1fr}}
-@media(max-width:560px){header{padding:17px 5vw}.brand{font-size:19px}nav{display:flex;gap:12px;justify-content:space-between;overflow-x:auto;white-space:nowrap;margin-top:14px;padding-bottom:5px}nav a{font-size:11px;flex:0 0 auto}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}}
+@media(max-width:560px){header{padding:10px 5vw}.brand-logo{width:70px;height:70px}nav{display:flex;gap:12px;justify-content:space-between;overflow-x:auto;white-space:nowrap;margin-top:14px;padding-bottom:5px}nav a{font-size:11px;flex:0 0 auto}.header-mall{padding:9px 11px;font-size:10px}.header-mall svg{width:15px;height:15px}.grid{gap:10px}.product-pic{height:145px}.card-body{padding:12px}.section-head{display:block}.section-head>.mall-link{margin-top:12px}section{padding:55px 5vw}footer{display:block;line-height:2.2}}
 
 nav{gap:20px}
 .content-section{background:#faf6f0}
@@ -146,7 +147,7 @@ nav{gap:20px}
 </head>
 <body>
 <header>
-  <a class="brand" href="#">雲樹文具工作室<small>YUNSHU STATIONERY STUDIO</small></a>
+  <a class="brand" href="#" aria-label="雲樹文具工作室首頁"><img class="brand-logo" src="assets/yunshu-logo.webp" alt="雲樹文具工作室 LOGO"></a>
   <nav><a href="#announcements">最新公告</a><a href="#products">商品選購</a><a href="#guestbook">買家留言</a></nav>
 </header>
 <main>
