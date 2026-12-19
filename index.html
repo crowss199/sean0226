@@ -144,6 +144,81 @@ nav{gap:20px}
 .guestbook-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 .guestbook-frame{display:none;width:0;height:0;border:0}
 @media(max-width:560px){.guestbook-panel{padding:18px}.guestbook-fields{grid-template-columns:1fr;gap:17px}.guestbook-submit{width:100%}}
+
+/* Higher-contrast palette: cream, espresso, forest green and caramel */
+:root{
+  --ink:#30231d;
+  --muted:#66564c;
+  --line:#d7c6b5;
+  --paper:#f8f2e9;
+  --white:#fffefa;
+  --cream:#eadccd;
+  --coffee:#553629;
+  --caramel:#b9683e;
+  --forest:#315d47;
+  --forest-dark:#254735;
+  --sage:#e4ece3;
+  --rust:#a94f32;
+}
+body{background:var(--paper);color:var(--ink)}
+header{background:rgba(255,253,248,.98);border-bottom:2px solid #d7c6b5}
+.brand-name{color:#30231d}
+nav{color:#4c382d}
+nav a{font-weight:600}
+nav a:hover{color:var(--forest);text-decoration:underline;text-underline-offset:5px}
+.eyebrow{color:#477357;font-weight:700}
+.section-head h2{color:#30231d;font-weight:500}
+.section-head p{color:#66564c}
+.tools input,.tools select{border:1.5px solid #cbb7a4;background:#fffefa;color:#30231d}
+.tools input::placeholder{color:#78685c}
+.tools input:focus,.tools select:focus{border-color:#477357;box-shadow:0 0 0 3px #47735725}
+.mall-link{background:var(--forest);border-color:var(--forest);color:#fff}
+.mall-link:hover{background:var(--forest-dark);border-color:var(--forest-dark);color:#fff}
+.mall-link.outline{background:#fffefa;color:var(--forest);border:1.5px solid var(--forest)}
+.mall-link.outline:hover{background:var(--forest);color:#fff}
+.mall-link-disabled{background:#eee9e2;color:#75695e;border-color:#d7c6b5}
+.grid .card{background:#fffefa;border:1.5px solid #d7c6b5}
+.grid .card:hover{border-color:#a97a58;box-shadow:0 10px 28px #46332620}
+.product-pic{background:#f4eee5}
+.card h3{color:#30231d;font-weight:600}
+.meta{color:#65574e}
+.price{color:var(--rust);font-weight:700}
+.card-mall-link{background:var(--forest);border-color:var(--forest)}
+.product-page-button{background:#fffefa;border:1.5px solid #cbb7a4;color:#463126;font-weight:600}
+.product-page-button:hover:not(:disabled),.product-page-button.active{background:var(--forest);border-color:var(--forest);color:#fff}
+.product-page-info{color:#5e4b3f}
+.content-section#announcements{background:#f4eadf}
+.announcement-card{background:#fffefa;border:1.5px solid #d7c6b5;border-left:4px solid var(--caramel)}
+.announcement-card h3{color:#633d2b;font-weight:600}
+.announcement-date{color:#8e5b3f;font-weight:700}
+.announcement-body{color:#4f4036}
+.content-empty{color:#65564b}
+.guestbook-section{background:#f4eadf}
+.guestbook-panel{background:#fffefa;border:1.5px solid #d7c6b5;border-top:4px solid var(--forest)}
+.guestbook-note{color:#4f4036}
+.guestbook-form label{color:#463126;font-weight:600}
+.guestbook-form input:not([type=hidden]),.guestbook-form textarea{border:1.5px solid #cbb7a4;background:#fff;color:#30231d}
+.guestbook-form input:focus,.guestbook-form textarea:focus{border-color:var(--forest);box-shadow:0 0 0 3px #47735725}
+.guestbook-submit{background:var(--forest);border-color:var(--forest);color:#fff;font-weight:700}
+.guestbook-submit:hover{background:var(--forest-dark);border-color:var(--forest-dark)}
+.guestbook-status{color:#66564c}
+.guestbook-status.success{color:#24613e;font-weight:700}
+.guestbook-status.error{color:#a33125;font-weight:700}
+.about{background:#e8ddcf}
+.about h2{color:#30231d}
+.about p{color:#4f4036}
+footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
+.footer-muted{color:#e6d4c1}
+.image-count-badge{background:rgba(49,93,71,.95);color:#fff}
+.image-viewer-close,.image-viewer-nav{background:rgba(37,71,53,.96)}
+.image-viewer-thumb.active{border-color:#d9a46d}
+.contact-email-value{border-bottom-color:#b9683e;color:#315d47}
+@media(max-width:560px){
+  nav a{color:#3e3028;font-weight:700}
+  .announcement-card{border-left-width:4px}
+  .guestbook-panel{padding:18px}
+}
+
 </style>
 </head>
 <body>
