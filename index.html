@@ -507,7 +507,6 @@ function renderProducts(){
       '<div class="product-pic">'+image+'</div>'+
       '<div class="card-body">'+
       '<h3>'+escapeHTML(product.name)+'</h3>'+
-      '<div class="meta">國際條碼：'+escapeHTML(product.barcode||"—")+'<br>庫存：'+Number(product.stock||0)+'</div>'+
       '<div class="price-row"><span class="price">NT$ '+Number(product.price||0).toLocaleString("zh-TW")+'</span></div>'+
       (isValidMallUrl(product.mallUrl)
         ? '<a class="mall-link card-mall-link" href="'+escapeHTML(product.mallUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往此商品 iOPEN Mall 頁面</a>'
