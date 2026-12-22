@@ -13,7 +13,8 @@ const CONFIG = {
     ANNOUNCEMENTS: 'Announcements',
     FAQ: 'FAQ',
     CONTACT: 'Contact',
-    MESSAGES: 'Messages'
+    MESSAGES: 'Messages',
+    SUBSCRIBERS: 'EmailSubscribers'
   },
   HEADERS: {
     Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'],
@@ -22,7 +23,8 @@ const CONFIG = {
     Announcements: ['active', 'sortOrder', 'title', 'content', 'startDate', 'endDate'],
     FAQ: ['active', 'sortOrder', 'question', 'answer'],
     Contact: ['active', 'sortOrder', 'label', 'value', 'url'],
-    Messages: ['createdAt', 'name', 'email', 'message', 'recipient', 'status']
+    Messages: ['createdAt', 'name', 'email', 'message', 'recipient', 'status'],
+    EmailSubscribers: ['subscribedAt', 'email', 'consent', 'source', 'status']
   }
 };
 
@@ -106,6 +108,19 @@ function doPost(e) {
       });
     }
 
+    if (payload.action === 'subscribeEmail') {
+      responseSource = 'YUNSHU_SUBSCRIBE';
+      const result = createEmailSubscription_(payload);
+      return postMessageOutput_({
+        source: responseSource,
+        success: true,
+        alreadySubscribed: result.alreadySubscribed,
+        message: result.alreadySubscribed
+          ? '這個 Email 已經在訂閱名單中，謝謝！'
+          : '訂閱成功！之後有新品與優惠資訊時，會寄送到你的信箱。'
+      });
+    }
+
     if (payload.action !== 'createOrder') throw new Error('不支援的操作');
     if (payload.website) throw new Error('無效的訂單');
 
@@ -119,7 +134,7 @@ function doPost(e) {
     });
   } catch (err) {
     return postMessageOutput_({
-      source: responseSource === 'YUNSHU_MESSAGE' ? responseSource : 'YUNSHU_ORDER',
+      source: responseSource,
       requestId: requestId || String((e && e.parameter && e.parameter.requestId) || ''),
       success: false,
       message: err.message || '送出失敗'
@@ -378,12 +393,14 @@ function logProductManagementUrl() {
   ensureHeadersSheet_(ss, CONFIG.SHEETS.FAQ, CONFIG.HEADERS.FAQ);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.CONTACT, CONFIG.HEADERS.Contact);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.MESSAGES, CONFIG.HEADERS.Messages);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.SUBSCRIBERS, CONFIG.HEADERS.EmailSubscribers);
 
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
   Logger.log('Q&A 管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.FAQ).getSheetId());
   Logger.log('聯絡方式管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.CONTACT).getSheetId());
   Logger.log('買家留言紀錄工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.MESSAGES).getSheetId());
+  Logger.log('Email 訂閱名單工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.SUBSCRIBERS).getSheetId());
   return ss.getUrl();
 }
 
@@ -392,6 +409,77 @@ function logProductManagementUrl() {
  * 讀取 Contact 工作表的公開客服 Email，作為留言通知收件匣。
  * label 請填 EMAIL、Email 或 電子郵件；value 填完整信箱。
  */
+
+function createEmailSubscription_(payload) {
+  if (String(payload.website || '').trim()) {
+    throw new Error('表單驗證失敗，請重新整理後再試');
+  }
+
+  const email = cleanMessageText_(payload.email, 254).toLowerCase();
+  const consent = payload.consent === true || String(payload.consent || '').toLowerCase() === 'true';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('請填寫正確的 Email 地址');
+  }
+  if (!consent) {
+    throw new Error('請先勾選同意接收新品與優惠通知');
+  }
+
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email);
+  const throttleKey = 'email_subscriber_' + Utilities.base64EncodeWebSafe(digest);
+  const cache = CacheService.getScriptCache();
+  if (cache.get(throttleKey)) {
+    throw new Error('剛剛已送出，請稍候 1 分鐘再試');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getSpreadsheet_();
+    const sheet = ensureHeadersSheet_(ss, CONFIG.SHEETS.SUBSCRIBERS, CONFIG.HEADERS.EmailSubscribers);
+    const now = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+    const lastRow = sheet.getLastRow();
+    let existingRow = 0;
+
+    if (lastRow >= 2) {
+      const values = sheet.getRange(2, 2, lastRow - 1, 1).getDisplayValues();
+      for (let i = 0; i < values.length; i++) {
+        if (String(values[i][0] || '').trim().toLowerCase() === email) {
+          existingRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (existingRow) {
+      const currentStatus = String(sheet.getRange(existingRow, 5).getDisplayValue() || '').trim();
+      if (currentStatus === '訂閱中') {
+        cache.put(throttleKey, '1', 60);
+        return { alreadySubscribed: true };
+      }
+      sheet.getRange(existingRow, 1, 1, 5).setValues([[
+        now,
+        safeCellText_(email),
+        '已同意',
+        '官網',
+        '訂閱中'
+      ]]);
+    } else {
+      sheet.appendRow([
+        now,
+        safeCellText_(email),
+        '已同意',
+        '官網',
+        '訂閱中'
+      ]);
+    }
+
+    cache.put(throttleKey, '1', 60);
+    return { alreadySubscribed: false };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function getMessageRecipient_() {
   const ss = getSpreadsheet_();
   const sheet = ss.getSheetByName(CONFIG.SHEETS.CONTACT);
