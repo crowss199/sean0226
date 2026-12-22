@@ -8,7 +8,7 @@
 
 ## 網站功能
 - 商品分類、商品搜尋
-- 可編輯最新公告、常見問答及聯絡方式，內容由 Google 試算表同步
+- 可編輯最新公告，內容由 Google 試算表 Announcements 工作表同步
 - 買家可透過留言表單留下姓名、Email 與訊息；留言寄到店家信箱並私下保存於 Messages 工作表
 - 訪客可自願訂閱新品與優惠通知；Email 經同意後保存於 EmailSubscribers 工作表，並有訂閱狀態與重複檢查
 - 每項商品最多可設定 6 張圖片，點擊商品圖片可開啟相簿、切換照片或點選縮圖
@@ -33,9 +33,9 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 ## 商品資料同步
 網站從 `apps-script/Code.gs` 的 `doGet?action=products` 讀取 Products 工作表。請保留 `index.html` 的 Apps Script `CONFIG.apiUrl`。
 
-## 公告、問與答及聯絡方式
+## 最新公告
 
-官網已加入「最新公告」、「問與答」及「聯絡我們」區塊，均由 Google 試算表的 Announcements、FAQ、Contact 工作表管理。手機版導覽列也可直接開啟這三個區塊。詳細設定請參閱 `GOOGLE_SHEETS_SETUP.md`。
+官網「最新公告」由 Google 試算表的 `Announcements` 工作表管理。店家可設定標題、內容、排序及顯示日期。
 
 ## 買家留言
 
