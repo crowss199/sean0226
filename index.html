@@ -219,12 +219,32 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
   .guestbook-panel{padding:18px}
 }
 
+ 
+.subscribe-section{background:#f8f2e9}
+.subscribe-panel{max-width:760px;background:#fffefa;border:1.5px solid #d7c6b5;border-top:4px solid #315d47;padding:24px 26px}
+.subscribe-note{margin:0 0 18px;color:#4f4036;font-size:13px;line-height:1.9}
+.subscribe-form{display:grid;gap:13px}
+.subscribe-form>label:first-child{font-size:12px;font-weight:700;color:#463126}
+.subscribe-row{display:flex;gap:10px}
+.subscribe-row input{min-width:0;flex:1;padding:13px 14px;border:1.5px solid #cbb7a4;background:#fff;color:#30231d;font:14px Arial,"Noto Sans TC",sans-serif;outline:none}
+.subscribe-row input:focus{border-color:#315d47;box-shadow:0 0 0 3px #47735725}
+.subscribe-row input::placeholder{color:#78685c}
+.subscribe-submit{padding:12px 20px;border:1px solid #315d47;background:#315d47;color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.subscribe-submit:hover{background:#254735}
+.subscribe-submit:disabled{opacity:.55;cursor:wait}
+.subscribe-consent{display:flex;align-items:flex-start;gap:9px;color:#4f4036;font-size:12px;line-height:1.7}
+.subscribe-consent input{width:16px;height:16px;flex:0 0 auto;margin:1px 0 0;accent-color:#315d47}
+.subscribe-status{margin:0;color:#66564c;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.subscribe-status.success{color:#24613e;font-weight:700}
+.subscribe-status.error{color:#a33125;font-weight:700}
+.subscribe-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:560px){.subscribe-panel{padding:18px}.subscribe-row{flex-direction:column}.subscribe-submit{width:100%}}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="#" aria-label="雲樹文具工作室首頁"><img class="brand-logo" src="assets/yunshu-logo.webp" alt="雲樹文具工作室 LOGO"><span class="brand-name">雲樹文具工作室</span></a>
-  <nav><a href="#announcements">最新公告</a><a href="#products">商品選購</a><a href="#guestbook">買家留言</a></nav>
+  <nav><a href="#announcements">最新公告</a><a href="#products">商品選購</a><a href="#subscribe">Email 訂閱</a><a href="#guestbook">買家留言</a></nav>
 </header>
 <main>
 <section id="announcements" class="content-section">
@@ -232,12 +252,30 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
   <div class="announcement-list" id="announcementList"><p class="content-empty">公告載入中…</p></div>
 </section>
 <section id="products">
-  <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState">商品資料載入中…</p></div></div>
+  <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState" hidden></p></div></div>
   <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="currentProductPage=1;renderProducts()"><select id="category" onchange="currentProductPage=1;renderProducts()"><option value="">所有分類</option></select></div>
   <div class="grid" id="productGrid"></div>
   <div class="product-pagination" id="productPagination" aria-label="商品分頁"></div>
 </section>
 
+<section id="subscribe" class="content-section subscribe-section">
+  <div class="section-head"><div><div class="eyebrow">EMAIL UPDATES</div><h2>新品與優惠通知</h2><p>留下 Email，接收雲樹文具工作室的新品與優惠消息</p></div></div>
+  <div class="subscribe-panel">
+    <p class="subscribe-note">填寫 Email 並勾選同意後，即可加入通知名單。信箱不會公開顯示，也不會在未取得同意前加入名單；日後可透過買家留言提出退訂。</p>
+    <form id="subscribeForm" class="subscribe-form" method="post" target="subscriberSubmitFrame" novalidate>
+      <label for="subscriberEmail">Email 信箱</label>
+      <div class="subscribe-row">
+        <input id="subscriberEmail" type="email" maxlength="254" autocomplete="email" placeholder="請輸入 Email 地址" required>
+        <button class="subscribe-submit" id="subscribeSubmit" type="submit">加入通知名單</button>
+      </div>
+      <label class="subscribe-consent"><input id="subscribeConsent" type="checkbox" required> 我同意雲樹文具工作室使用此 Email 寄送新品與優惠通知。</label>
+      <div class="subscribe-honeypot" aria-hidden="true"><label>請勿填寫<input id="subscriberWebsite" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <input id="subscriberPayload" type="hidden" name="payload" value="">
+      <p class="subscribe-status" id="subscribeStatus" role="status" aria-live="polite">加入後只會保存於店家的 Email 訂閱名單，不會公開你的信箱。</p>
+    </form>
+    <iframe name="subscriberSubmitFrame" id="subscriberSubmitFrame" title="Email 訂閱表單送出" class="guestbook-frame"></iframe>
+  </div>
+</section>
 <section id="guestbook" class="content-section guestbook-section">
   <div class="section-head"><div><div class="eyebrow">LEAVE A MESSAGE</div><h2>買家留言</h2><p>有任何商品問題或建議，歡迎留言給我們</p></div></div>
   <div class="guestbook-panel">
@@ -576,6 +614,64 @@ if(guestbookForm){
       setGuestStatus(data.message||"留言已成功送出，謝謝你的聯絡！","success");
     }else{
       setGuestStatus(data.message||"留言送出失敗，請稍後再試。","error");
+    }
+  });
+}
+
+const subscribeForm=document.getElementById("subscribeForm");
+if(subscribeForm){
+  let subscribeTimeout=null;
+  const subscribeSubmit=document.getElementById("subscribeSubmit");
+  const subscribeStatus=document.getElementById("subscribeStatus");
+  function setSubscribeStatus(message,type){
+    subscribeStatus.textContent=message;
+    subscribeStatus.className="subscribe-status"+(type?" "+type:"");
+  }
+  subscribeForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const emailInput=document.getElementById("subscriberEmail");
+    const email=emailInput.value.trim();
+    const consent=document.getElementById("subscribeConsent").checked;
+    const website=document.getElementById("subscriberWebsite").value.trim();
+    if(!email||!emailInput.checkValidity()){
+      setSubscribeStatus("請輸入正確的 Email 地址。","error");
+      return;
+    }
+    if(!consent){
+      setSubscribeStatus("請先勾選同意接收新品與優惠通知。","error");
+      return;
+    }
+    if(!CONFIG.apiUrl){
+      setSubscribeStatus("訂閱服務尚未設定，請稍後再試。","error");
+      return;
+    }
+    document.getElementById("subscriberPayload").value=JSON.stringify({
+      action:"subscribeEmail",email:email,consent:consent,website:website
+    });
+    subscribeSubmit.disabled=true;
+    setSubscribeStatus("正在加入通知名單…","");
+    clearTimeout(subscribeTimeout);
+    subscribeTimeout=setTimeout(()=>{
+      subscribeSubmit.disabled=false;
+      setSubscribeStatus("目前沒有收到伺服器回覆，請稍後再試。","error");
+    },30000);
+    subscribeForm.action=CONFIG.apiUrl;
+    subscribeForm.submit();
+  });
+
+  window.addEventListener("message",event=>{
+    if(event.origin!=="https://script.google.com" &&
+       event.origin!=="https://script.googleusercontent.com" &&
+       !event.origin.endsWith(".googleusercontent.com"))return;
+    const data=event.data;
+    if(!data||data.source!=="YUNSHU_SUBSCRIBE")return;
+    clearTimeout(subscribeTimeout);
+    subscribeSubmit.disabled=false;
+    if(data.success){
+      subscribeForm.reset();
+      setSubscribeStatus(data.message||"訂閱成功！","success");
+    }else{
+      setSubscribeStatus(data.message||"訂閱失敗，請稍後再試。","error");
     }
   });
 }
