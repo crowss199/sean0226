@@ -244,7 +244,7 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 <body>
 <header>
   <a class="brand" href="#" aria-label="雲樹文具工作室首頁"><img class="brand-logo" src="assets/yunshu-logo.webp" alt="雲樹文具工作室 LOGO"><span class="brand-name">雲樹文具工作室</span></a>
-  <nav><a href="#announcements">最新公告</a><a href="#products">商品選購</a><a href="#subscribe">Email 訂閱</a><a href="#guestbook">買家留言</a></nav>
+  <nav><a href="#announcements">最新公告</a><a href="#products">商品選購</a><a href="#guestbook">買家留言</a></nav>
 </header>
 <main>
 <section id="announcements" class="content-section">
@@ -258,24 +258,7 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
   <div class="product-pagination" id="productPagination" aria-label="商品分頁"></div>
 </section>
 
-<section id="subscribe" class="content-section subscribe-section">
-  <div class="section-head"><div><div class="eyebrow">EMAIL UPDATES</div><h2>新品與優惠通知</h2><p>留下 Email，接收雲樹文具工作室的新品與優惠消息</p></div></div>
-  <div class="subscribe-panel">
-    <p class="subscribe-note">填寫 Email 並勾選同意後，即可加入通知名單。信箱不會公開顯示，也不會在未取得同意前加入名單；日後可透過買家留言提出退訂。</p>
-    <form id="subscribeForm" class="subscribe-form" method="post" target="subscriberSubmitFrame" novalidate>
-      <label for="subscriberEmail">Email 信箱</label>
-      <div class="subscribe-row">
-        <input id="subscriberEmail" type="email" maxlength="254" autocomplete="email" placeholder="請輸入 Email 地址" required>
-        <button class="subscribe-submit" id="subscribeSubmit" type="submit">加入通知名單</button>
-      </div>
-      <label class="subscribe-consent"><input id="subscribeConsent" type="checkbox" required> 我同意雲樹文具工作室使用此 Email 寄送新品與優惠通知。</label>
-      <div class="subscribe-honeypot" aria-hidden="true"><label>請勿填寫<input id="subscriberWebsite" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <input id="subscriberPayload" type="hidden" name="payload" value="">
-      <p class="subscribe-status" id="subscribeStatus" role="status" aria-live="polite">加入後只會保存於店家的 Email 訂閱名單，不會公開你的信箱。</p>
-    </form>
-    <iframe name="subscriberSubmitFrame" id="subscriberSubmitFrame" title="Email 訂閱表單送出" class="guestbook-frame"></iframe>
-  </div>
-</section>
+
 <section id="guestbook" class="content-section guestbook-section">
   <div class="section-head"><div><div class="eyebrow">LEAVE A MESSAGE</div><h2>買家留言</h2><p>有任何商品問題或建議，歡迎留言給我們</p></div></div>
   <div class="guestbook-panel">
