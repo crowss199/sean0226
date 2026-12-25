@@ -235,6 +235,9 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 .subscribe-status.error{color:#a33125;font-weight:700}
 .subscribe-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:560px){.subscribe-panel{padding:18px}.subscribe-row{flex-direction:column}.subscribe-submit{width:100%}}
+
+/* On mobile, keep the latest-news section as the first landing view. */
+@media(max-width:560px){#announcements{scroll-margin-top:112px}}
 </style>
 </head>
 <body>
@@ -652,6 +655,23 @@ if(subscribeForm){
     }
   });
 }
+
+function focusLatestNewsOnMobile(){
+  const isMobile=window.matchMedia("(max-width:560px)").matches;
+  const isHomeView=!window.location.hash || window.location.hash==="#";
+  if(!isMobile||!isHomeView)return;
+  const latestNews=document.getElementById("announcements");
+  if(!latestNews)return;
+  const nextUrl=window.location.pathname+window.location.search+"#announcements";
+  window.history.replaceState(null,"",nextUrl);
+  latestNews.scrollIntoView({block:"start",behavior:"instant"});
+}
+window.addEventListener("load",focusLatestNewsOnMobile);
+window.addEventListener("pageshow",()=>{
+  if(!window.location.hash){
+    requestAnimationFrame(focusLatestNewsOnMobile);
+  }
+});
 </script>
 </body>
 </html>
