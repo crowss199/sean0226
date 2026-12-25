@@ -41,10 +41,8 @@ section{padding:70px 7vw}
 .section-head h2{font-family:Georgia,"Noto Serif TC",serif;font-weight:400;font-size:30px;margin:8px 0;color:#50382c}
 .section-head p{font-size:12px;color:var(--muted)}
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:25px}
-.tools input{padding:12px 14px;border:1px solid var(--line);background:var(--white);min-width:220px;flex:1;color:var(--ink);outline:none}
-.tools input:focus,.tools select:focus{border-color:#b58a68;box-shadow:0 0 0 3px #b58a681c}
-.tools input::placeholder{color:#ad9a8d}
-.tools select{padding:12px;border:1px solid var(--line);background:var(--white);color:var(--ink)}
+.tools select{min-width:190px;padding:12px 38px 12px 14px;border:1.5px solid #cbb7a4;background:#fffefa;color:#30231d;cursor:pointer}
+.tools select:focus{border-color:#477357;box-shadow:0 0 0 3px #47735725;outline:none}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .product-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:28px}
 .product-page-button{min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);background:var(--white);color:var(--coffee);font-size:12px;cursor:pointer}
@@ -169,9 +167,7 @@ nav a:hover{color:var(--forest);text-decoration:underline;text-underline-offset:
 .eyebrow{color:#477357;font-weight:700}
 .section-head h2{color:#30231d;font-weight:500}
 .section-head p{color:#66564c}
-.tools input,.tools select{border:1.5px solid #cbb7a4;background:#fffefa;color:#30231d}
-.tools input::placeholder{color:#78685c}
-.tools input:focus,.tools select:focus{border-color:#477357;box-shadow:0 0 0 3px #47735725}
+.tools select{border-color:#cbb7a4;background:#fffefa;color:#30231d}
 .mall-link{background:var(--forest);border-color:var(--forest);color:#fff}
 .mall-link:hover{background:var(--forest-dark);border-color:var(--forest-dark);color:#fff}
 .mall-link.outline{background:#fffefa;color:var(--forest);border:1.5px solid var(--forest)}
@@ -253,7 +249,7 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 </section>
 <section id="products">
   <div class="section-head"><div><div class="eyebrow">OUR SELECTION</div><h2>商品選品</h2><p id="loadState" hidden></p></div></div>
-  <div class="tools"><input id="search" placeholder="搜尋商品名稱或國際條碼…" oninput="currentProductPage=1;renderProducts()"><select id="category" onchange="currentProductPage=1;renderProducts()"><option value="">所有分類</option></select></div>
+  <div class="tools"><select id="category" aria-label="商品分類" onchange="currentProductPage=1;renderProducts()"><option value="">所有分類</option></select></div>
   <div class="grid" id="productGrid"></div>
   <div class="product-pagination" id="productPagination" aria-label="商品分頁"></div>
 </section>
@@ -502,11 +498,9 @@ document.getElementById("productPagination").addEventListener("click",event=>{
 });
 
 function renderProducts(){
-  const query=document.getElementById("search").value.trim().toLowerCase();
   const category=document.getElementById("category").value;
   const filtered=products.filter(product=>
-    (!query||(String(product.name||"").toLowerCase().includes(query)||String(product.barcode||"").includes(query)))&&
-    (!category||product.category===category)
+    !category||product.category===category
   );
   const grid=document.getElementById("productGrid");
   const totalPages=Math.max(1,Math.ceil(filtered.length/PRODUCTS_PER_PAGE));
