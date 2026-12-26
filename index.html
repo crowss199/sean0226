@@ -238,6 +238,11 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 
 /* On mobile, keep the latest-news section as the first landing view. */
 @media(max-width:560px){#announcements{scroll-margin-top:112px}}
+ 
+.messenger-float{position:fixed;right:24px;bottom:24px;z-index:900;display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:999px;background:#087cf0;color:#fff;box-shadow:0 5px 18px rgba(8,124,240,.28);font-size:13px;font-weight:700;letter-spacing:.3px;transition:transform .2s,box-shadow .2s,background .2s}
+.messenger-float:hover{background:#0669ce;color:#fff;transform:translateY(-2px);box-shadow:0 8px 22px rgba(8,124,240,.36)}
+.messenger-float svg{width:21px;height:21px;flex:0 0 auto}
+@media(max-width:560px){.messenger-float{right:15px;bottom:16px;padding:12px 15px;font-size:12px}.messenger-float svg{width:19px;height:19px}}
 </style>
 </head>
 <body>
@@ -285,6 +290,12 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
   <div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div>
   <div><span class="footer-muted">商品賣場連結依各商品設定</span><br><span class="footer-muted">© 雲樹文具工作室</span></div>
 </footer>
+<a id="messengerFloat" class="messenger-float" href="https://m.me/61556238283487" target="_blank" rel="noopener noreferrer" aria-label="透過 Facebook Messenger 聯絡雲樹文具工作室">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M12 2C6.48 2 2 6.19 2 11.36c0 2.94 1.46 5.57 3.75 7.3V22l3.42-1.88c.9.25 1.85.38 2.83.38 5.52 0 10-4.19 10-9.36S17.52 2 12 2Zm1.03 12.57-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z"/>
+  </svg>
+  <span>Messenger 客服</span>
+</a>
 <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="商品圖片相簿" onclick="if(event.target===this)closeImageViewer()">
   <button class="image-viewer-close" id="imageViewerClose" type="button" aria-label="關閉圖片" onclick="closeImageViewer()">×</button>
   <div class="image-viewer-stage">
