@@ -4,7 +4,7 @@
 風格：日系奶茶咖啡棕  
 部署平台：GitHub Pages  
 商品資料與庫存：Google 試算表 + Apps Script  
-購買方式：各商品分別連結至自己的 iOPEN Mall 商品頁
+購買方式：每項商品可分別連結至 iOPEN Mall 與蝦皮商品頁
 
 ## 網站功能
 - 商品分類、商品搜尋
@@ -13,13 +13,13 @@
 - 訪客可自願訂閱新品與優惠通知；Email 經同意後保存於 EmailSubscribers 工作表，並有訂閱狀態與重複檢查
 - 每項商品最多可設定 6 張圖片，點擊商品圖片可開啟相簿、切換照片或點選縮圖
 - 由 Google 試算表 Products 工作表讀取商品、價格、官網庫存及個別賣場網址
-- 每項商品卡片只連結到該商品自己的 iOPEN Mall 網址（支援 mall.iopenmall.tw 原始網址及 17url.cc 短網址）
+- 每項商品可分別設定自己的 iOPEN Mall 與蝦皮商品網址；商品卡會顯示綠色 iOPEN MALL 按鈕及橘色蝦皮按鈕
 - 若商品尚未填入 mallUrl，商品卡顯示「賣場網址尚未設定」，不會導向整個賣場首頁
 - 已移除官網購物車、結帳表單及官網訂單功能
 - 不包含門市銷售、7-ELEVEN 賣貨便或官網金流
 
 ## 商品管理
-在 Google 試算表的 Products 工作表，最後新增的 `mallUrl` 欄填入個別商品網址，例如 `https://mall.iopenmall.tw/000967/商品頁路徑`。Apps Script 讀取商品時會自動補上缺少的 mallUrl 欄位。
+在 Google 試算表的 Products 工作表，`mallUrl` 欄填入個別 iOPEN Mall 網址，`shopeeUrl` 欄填入個別蝦皮商品網址。Apps Script 會自動補上缺少的欄位。
 
 可在 Apps Script 編輯器執行 `logProductManagementUrl()`，再從執行記錄複製 Products 商品管理工作表網址。
 
