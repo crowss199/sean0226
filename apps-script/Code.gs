@@ -17,7 +17,7 @@ const CONFIG = {
     SUBSCRIBERS: 'EmailSubscribers'
   },
   HEADERS: {
-    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'],
+    Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6', 'shopeeUrl'],
     Orders: ['orderId', 'createdAt', 'customerName', 'phone', 'email', 'note', 'total', 'status', 'requestId'],
     OrderItems: ['orderId', 'barcode', 'productName', 'price', 'quantity', 'subtotal'],
     Announcements: ['active', 'sortOrder', 'title', 'content', 'startDate', 'endDate'],
@@ -158,7 +158,7 @@ function ensureProductColumns_(sheet) {
   let lastColumn = Math.max(sheet.getLastColumn(), 1);
   let headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]
     .map(value => String(value).trim());
-  ['mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6'].forEach(header => {
+  ['mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6', 'shopeeUrl'].forEach(header => {
     if (!headers.includes(header)) {
       lastColumn += 1;
       sheet.getRange(1, lastColumn).setValue(header);
@@ -184,6 +184,7 @@ function getProducts_() {
   const stockCol = col('stock');
   const activeCol = col('active');
   const mallUrlCol = col('mallUrl');
+  const shopeeUrlCol = col('shopeeUrl');
   const imageColumns = ['image', 'image2', 'image3', 'image4', 'image5', 'image6']
     .map(header => col(header)).filter(index => index >= 0);
 
@@ -207,7 +208,8 @@ function getProducts_() {
       stock: Math.max(0, Number(row[stockCol]) || 0),
       image: images[0] || '',
       images: images,
-      mallUrl: mallUrlCol < 0 ? '' : String(row[mallUrlCol]).trim()
+      mallUrl: mallUrlCol < 0 ? '' : String(row[mallUrlCol]).trim(),
+      shopeeUrl: shopeeUrlCol < 0 ? '' : String(row[shopeeUrlCol]).trim()
     };
   });
 }
