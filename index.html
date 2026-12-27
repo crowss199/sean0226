@@ -243,6 +243,10 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 .messenger-float:hover{background:#0669ce;color:#fff;transform:translateY(-2px);box-shadow:0 8px 22px rgba(8,124,240,.36)}
 .messenger-float svg{width:21px;height:21px;flex:0 0 auto}
 @media(max-width:560px){.messenger-float{right:15px;bottom:16px;padding:12px 15px;font-size:12px}.messenger-float svg{width:19px;height:19px}}
+
+/* Shopee product action button */
+.shopee-link{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
+.shopee-link:hover{background:#d94326;border-color:#d94326;color:#fff}
 </style>
 </head>
 <body>
@@ -361,6 +365,15 @@ function isValidMallUrl(value){
   try{
     const url=new URL(raw);
     const allowedHosts=["mall.iopenmall.tw","17url.cc","www.17url.cc"];
+    return url.protocol==="https:"&&allowedHosts.includes(url.hostname);
+  }catch(error){return false}
+}
+function isValidShopeeUrl(value){
+  const raw=String(value||"").trim();
+  if(!raw)return false;
+  try{
+    const url=new URL(raw);
+    const allowedHosts=["shopee.tw","www.shopee.tw","s.shopee.tw"];
     return url.protocol==="https:"&&allowedHosts.includes(url.hostname);
   }catch(error){return false}
 }
@@ -539,7 +552,10 @@ function renderProducts(){
       '<div class="price-row"><span class="price">NT$ '+Number(product.price||0).toLocaleString("zh-TW")+'</span></div>'+
       (isValidMallUrl(product.mallUrl)
         ? '<a class="mall-link card-mall-link" href="'+escapeHTML(product.mallUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往7-11 iOPEN MALL下單</a>'
-        : '<span class="mall-link card-mall-link mall-link-disabled" aria-disabled="true">賣場網址尚未設定</span>')+
+        : '<span class="mall-link card-mall-link mall-link-disabled" aria-disabled="true">iOPEN MALL網址尚未設定</span>')+
+      (isValidShopeeUrl(product.shopeeUrl)
+        ? '<a class="mall-link card-mall-link shopee-link" href="'+escapeHTML(product.shopeeUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往蝦皮購物下單</a>'
+        : '')+
       '</div></article>';
   }).join("");
   renderProductPagination(filtered.length,totalPages);
