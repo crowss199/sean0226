@@ -538,7 +538,7 @@ function renderProducts(){
       '<h3>'+escapeHTML(product.name)+'</h3>'+
       '<div class="price-row"><span class="price">NT$ '+Number(product.price||0).toLocaleString("zh-TW")+'</span></div>'+
       (isValidMallUrl(product.mallUrl)
-        ? '<a class="mall-link card-mall-link" href="'+escapeHTML(product.mallUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往此商品 iOPEN Mall 頁面</a>'
+        ? '<a class="mall-link card-mall-link" href="'+escapeHTML(product.mallUrl)+'" target="_blank" rel="noopener">'+mallIcon()+' 前往7-11 iOPEN MALL下單</a>'
         : '<span class="mall-link card-mall-link mall-link-disabled" aria-disabled="true">賣場網址尚未設定</span>')+
       '</div></article>';
   }).join("");
