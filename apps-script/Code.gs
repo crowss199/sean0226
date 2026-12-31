@@ -102,7 +102,6 @@ function doGet(e) {
 function getTrafficSheet_() {
   const ss = getSpreadsheet_();
   return ensureHeadersSheet_(ss, CONFIG.SHEETS.TRAFFIC, CONFIG.HEADERS.Traffic);
-  ensureHeadersSheet_(ss, 'TrafficSources', CONFIG.HEADERS.TrafficSources);
 }
 
 function getTrafficStats_() {
@@ -527,6 +526,7 @@ function logProductManagementUrl() {
   ensureHeadersSheet_(ss, CONFIG.SHEETS.MESSAGES, CONFIG.HEADERS.Messages);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.SUBSCRIBERS, CONFIG.HEADERS.EmailSubscribers);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.TRAFFIC, CONFIG.HEADERS.Traffic);
+  ensureHeadersSheet_(ss, 'TrafficSources', CONFIG.HEADERS.TrafficSources);
 
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
