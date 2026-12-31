@@ -588,7 +588,25 @@ function loadVisitCounter(){
   }catch(error){}
 
   const action=alreadyCounted?"trafficStats":"trackVisit";
-  jsonp(CONFIG.apiUrl+"?action="+action)
+  let source="";
+  let medium="";
+  let campaign="";
+  if(!alreadyCounted){
+    try{
+      const ref=document.referrer?new URL(document.referrer):null;
+      if(ref)source=ref.hostname;
+    }catch(error){}
+    try{
+      const params=new URLSearchParams(window.location.search);
+      source=params.get("utm_source")||source;
+      medium=params.get("utm_medium")||"";
+      campaign=params.get("utm_campaign")||"";
+    }catch(error){}
+  }
+  const sourceParams=!alreadyCounted
+    ? "&source="+encodeURIComponent(source)+"&medium="+encodeURIComponent(medium)+"&campaign="+encodeURIComponent(campaign)
+    : "";
+  jsonp(CONFIG.apiUrl+"?action="+action+sourceParams)
     .then(data=>{
       if(!data||!data.success)throw new Error(data&&data.message?data.message:"流量統計讀取失敗");
       if(!alreadyCounted){
