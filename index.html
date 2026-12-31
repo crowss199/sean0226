@@ -240,6 +240,7 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 @media(max-width:560px){#announcements{scroll-margin-top:112px}}
  
 .messenger-float{position:fixed;right:24px;bottom:24px;z-index:900;display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:999px;background:#087cf0;color:#fff;box-shadow:0 5px 18px rgba(8,124,240,.28);font-size:13px;font-weight:700;letter-spacing:.3px;transition:transform .2s,box-shadow .2s,background .2s}
+.messenger-float.footer-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px)}
 .messenger-float:hover{background:#0669ce;color:#fff;transform:translateY(-2px);box-shadow:0 8px 22px rgba(8,124,240,.36)}
 .messenger-float svg{width:21px;height:21px;flex:0 0 auto}
 @media(max-width:560px){.messenger-float{right:15px;bottom:16px;padding:12px 15px;font-size:12px}.messenger-float svg{width:19px;height:19px}}
@@ -757,6 +758,32 @@ window.addEventListener("pageshow",()=>{
     requestAnimationFrame(focusLatestNewsOnMobile);
   }
 });
+
+// Hide the floating Messenger button whenever the footer is visible,
+// so it never covers the copyright notice or traffic counter.
+(function(){
+  const messenger=document.getElementById("messengerFloat");
+  const footer=document.querySelector("footer");
+  if(!messenger||!footer)return;
+
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      const footerVisible=entries.some(entry=>entry.isIntersecting);
+      messenger.classList.toggle("footer-hidden",footerVisible);
+    },{threshold:0});
+    observer.observe(footer);
+    return;
+  }
+
+  function updateMessengerVisibility(){
+    const rect=footer.getBoundingClientRect();
+    const visible=rect.top<window.innerHeight&&rect.bottom>0;
+    messenger.classList.toggle("footer-hidden",visible);
+  }
+  window.addEventListener("scroll",updateMessengerVisibility,{passive:true});
+  window.addEventListener("resize",updateMessengerVisibility);
+  updateMessengerVisibility();
+})();
 </script>
 </body>
 </html>
