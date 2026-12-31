@@ -11,6 +11,7 @@
 - 可編輯最新公告，內容由 Google 試算表 Announcements 工作表同步
 - 買家可透過留言表單留下姓名、Email 與訊息；留言寄到店家信箱並私下保存於 Messages 工作表
 - 訪客可自願訂閱新品與優惠通知；Email 經同意後保存於 EmailSubscribers 工作表，並有訂閱狀態與重複檢查
+- 頁尾顯示累計及今日瀏覽次數，記錄於 Traffic 工作表
 - 每項商品最多可設定 6 張圖片，點擊商品圖片可開啟相簿、切換照片或點選縮圖
 - 由 Google 試算表 Products 工作表讀取商品、價格、官網庫存及個別賣場網址
 - 每項商品可分別設定自己的 iOPEN Mall 與蝦皮商品網址；商品卡會顯示綠色 iOPEN MALL 按鈕及橘色蝦皮按鈕
@@ -44,3 +45,7 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 ## Email 收集
 
 官網「Email 訂閱」會收集訪客主動提供且勾選同意的 Email，保存於 Google 試算表 `EmailSubscribers` 工作表。現階段只收集名單，不會自動寄送電子報。請參閱 `GOOGLE_SHEETS_SETUP.md` 的 Email 收集設定說明。
+
+## 官網流量統計
+
+頁尾流量計數器顯示累計瀏覽次數與今日瀏覽次數，日統計保存於 Google 試算表的 `Traffic` 工作表。詳細設定請參閱 `GOOGLE_SHEETS_SETUP.md`。
