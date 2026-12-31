@@ -244,6 +244,12 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 .messenger-float svg{width:21px;height:21px;flex:0 0 auto}
 @media(max-width:560px){.messenger-float{right:15px;bottom:16px;padding:12px 15px;font-size:12px}.messenger-float svg{width:19px;height:19px}}
 
+/* Reserve footer space for the fixed Messenger button on phones. */
+@media(max-width:560px){
+  footer{padding-bottom:112px}
+  .messenger-float{right:14px;bottom:14px}
+}
+
 /* Shopee product action button */
 .shopee-link{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
 .shopee-link:hover{background:#d94326;border-color:#d94326;color:#fff}
