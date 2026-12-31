@@ -247,6 +247,9 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 /* Shopee product action button */
 .shopee-link{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
 .shopee-link:hover{background:#d94326;border-color:#d94326;color:#fff}
+
+.footer-traffic{display:inline-block;margin-top:7px;color:#e6d4c1;font-size:11px;letter-spacing:.2px}
+.footer-traffic strong{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -292,7 +295,11 @@ footer{background:#30231d;border-top:4px solid var(--forest);color:#fffefa}
 </main>
 <footer>
   <div>雲樹文具工作室<br><span class="footer-muted">YUNSHU STATIONERY STUDIO</span></div>
-  <div><span class="footer-muted">商品賣場連結依各商品設定</span><br><span class="footer-muted">© 雲樹文具工作室</span></div>
+  <div>
+    <span class="footer-muted">商品賣場連結依各商品設定</span><br>
+    <span class="footer-muted">© 雲樹文具工作室</span><br>
+    <span class="footer-traffic">累計瀏覽 <strong id="visitTotal">統計中</strong> 次｜今日 <strong id="visitToday">統計中</strong> 次</span>
+  </div>
 </footer>
 <a id="messengerFloat" class="messenger-float" href="https://m.me/61556238283487" target="_blank" rel="noopener noreferrer" aria-label="透過 Facebook Messenger 聯絡雲樹文具工作室">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -562,6 +569,33 @@ function renderProducts(){
 }
 loadProducts();
 loadSiteContent();
+loadVisitCounter();
+
+function loadVisitCounter(){
+  const totalEl=document.getElementById("visitTotal");
+  const todayEl=document.getElementById("visitToday");
+  if(!totalEl||!todayEl||!CONFIG.apiUrl)return;
+
+  let alreadyCounted=false;
+  try{
+    alreadyCounted=sessionStorage.getItem("yunshu_visit_counted")==="1";
+  }catch(error){}
+
+  const action=alreadyCounted?"trafficStats":"trackVisit";
+  jsonp(CONFIG.apiUrl+"?action="+action)
+    .then(data=>{
+      if(!data||!data.success)throw new Error(data&&data.message?data.message:"流量統計讀取失敗");
+      if(!alreadyCounted){
+        try{sessionStorage.setItem("yunshu_visit_counted","1")}catch(error){}
+      }
+      totalEl.textContent=Number(data.totalViews||0).toLocaleString("zh-TW");
+      todayEl.textContent=Number(data.todayViews||0).toLocaleString("zh-TW");
+    })
+    .catch(()=>{
+      totalEl.textContent="—";
+      todayEl.textContent="—";
+    });
+}
 
 const guestbookForm=document.getElementById("guestbookForm");
 if(guestbookForm){
