@@ -26,7 +26,8 @@ const CONFIG = {
     Contact: ['active', 'sortOrder', 'label', 'value', 'url'],
     Messages: ['createdAt', 'name', 'email', 'message', 'recipient', 'status'],
     EmailSubscribers: ['subscribedAt', 'email', 'consent', 'source', 'status'],
-    Traffic: ['date', 'views', 'updatedAt']
+    Traffic: ['date', 'views', 'updatedAt'],
+    TrafficSources: ['date', 'source', 'medium', 'campaign', 'views', 'updatedAt']
   }
 };
 
@@ -81,7 +82,7 @@ function doGet(e) {
     } else if (action === 'siteContent') {
       result = { success: true, ...getSiteContent_() };
     } else if (action === 'trackVisit') {
-      result = { success: true, ...recordTrafficVisit_() };
+      result = { success: true, ...recordTrafficVisit_(e.parameter.source, e.parameter.medium, e.parameter.campaign) };
     } else if (action === 'trafficStats') {
       result = { success: true, ...getTrafficStats_() };
     } else {
@@ -101,6 +102,7 @@ function doGet(e) {
 function getTrafficSheet_() {
   const ss = getSpreadsheet_();
   return ensureHeadersSheet_(ss, CONFIG.SHEETS.TRAFFIC, CONFIG.HEADERS.Traffic);
+  ensureHeadersSheet_(ss, 'TrafficSources', CONFIG.HEADERS.TrafficSources);
 }
 
 function getTrafficStats_() {
@@ -121,13 +123,74 @@ function getTrafficStats_() {
   return { totalViews: totalViews, todayViews: todayViews };
 }
 
-function recordTrafficVisit_() {
+function normalizeTrafficLabel_(value, fallback, maxLength) {
+  let text = String(value || '').trim();
+  if (!text) return fallback;
+
+  // 若傳入 URL，只保留網域；不保存路徑、查詢參數或完整網址。
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      text = new URL(text).hostname;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  text = text.toLowerCase().replace(/^www\./, '');
+  text = text.replace(/[^a-z0-9._\-\u3400-\u9fff]/g, '').slice(0, maxLength);
+  return text || fallback;
+}
+
+function getTrafficSourceSheet_() {
+  const ss = getSpreadsheet_();
+  return ensureHeadersSheet_(ss, 'TrafficSources', CONFIG.HEADERS.TrafficSources);
+}
+
+function recordTrafficSource_(today, source, medium, campaign, updatedAt) {
+  const sheet = getTrafficSourceSheet_();
+  const lastRow = sheet.getLastRow();
+  let rowNumber = 0;
+
+  if (lastRow >= 2) {
+    const rows = sheet.getRange(2, 1, lastRow - 1, 4).getDisplayValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim() === today &&
+          String(rows[i][1] || '').trim() === source &&
+          String(rows[i][2] || '').trim() === medium &&
+          String(rows[i][3] || '').trim() === campaign) {
+        rowNumber = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (rowNumber) {
+    const views = Math.max(0, Number(sheet.getRange(rowNumber, 5).getValue()) || 0);
+    sheet.getRange(rowNumber, 5, 1, 2).setValues([[views + 1, updatedAt]]);
+  } else {
+    sheet.appendRow([
+      today,
+      safeCellText_(source),
+      safeCellText_(medium),
+      safeCellText_(campaign),
+      1,
+      updatedAt
+    ]);
+  }
+}
+
+function recordTrafficVisit_(sourceValue, mediumValue, campaignValue) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const sheet = getTrafficSheet_();
     const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
     const updatedAt = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+
+    const source = normalizeTrafficLabel_(sourceValue, '直接／未知', 120);
+    const medium = normalizeTrafficLabel_(mediumValue, '', 80);
+    const campaign = normalizeTrafficLabel_(campaignValue, '', 120);
+
+    const sheet = getTrafficSheet_();
     const lastRow = sheet.getLastRow();
     let rowNumber = 0;
 
@@ -148,6 +211,7 @@ function recordTrafficVisit_() {
       sheet.appendRow([today, 1, updatedAt]);
     }
 
+    recordTrafficSource_(today, source, medium, campaign, updatedAt);
     return getTrafficStats_();
   } finally {
     lock.releaseLock();
@@ -471,6 +535,7 @@ function logProductManagementUrl() {
   Logger.log('買家留言紀錄工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.MESSAGES).getSheetId());
   Logger.log('Email 訂閱名單工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.SUBSCRIBERS).getSheetId());
   Logger.log('官網流量統計工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.TRAFFIC).getSheetId());
+  Logger.log('官網來源統計工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName('TrafficSources').getSheetId());
   return ss.getUrl();
 }
 
