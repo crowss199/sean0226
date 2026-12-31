@@ -49,3 +49,5 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 ## 官網流量統計
 
 頁尾流量計數器顯示累計瀏覽次數與今日瀏覽次數，日統計保存於 Google 試算表的 `Traffic` 工作表。詳細設定請參閱 `GOOGLE_SHEETS_SETUP.md`。
+
+流量來源追蹤：`TrafficSources` 工作表會按每日來源網域、媒介與活動名稱彙總瀏覽次數。若社群 App 不傳送 referrer，建議使用含 `utm_source` 的專屬分享網址。
