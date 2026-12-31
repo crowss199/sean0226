@@ -290,3 +290,23 @@
 ### 3. 計數方式
 
 官網在每個瀏覽器分頁工作階段第一次開啟時記錄一次；同一分頁重新整理不會重複加算。另開新分頁或新的瀏覽器工作階段會再計一次。因此這是簡易瀏覽次數計數器，不是精準的不重複訪客數，也不是 Google Analytics。系統不保存訪客 IP 或 Email。自動化程式或爬蟲若載入網站，仍可能被計入。
+
+### 4. 從哪個網站進入
+
+新增 `TrafficSources` 工作表，欄位為：`date`、`source`、`medium`、`campaign`、`views`、`updatedAt`。每筆首次造訪會按日期、來源、媒介及活動名稱累計。
+
+- `source`：來源網域，例如 `google.com`、`facebook.com`、`instagram.com`；若有 UTM 標記，優先使用 `utm_source`。
+- `medium`：連結上的 `utm_medium`，例如 `social`、`email`。
+- `campaign`：連結上的 `utm_campaign`，可用來區分活動。
+- 沒有來源資訊時會記為「直接／未知」。
+
+**建議在社群貼文、LINE 訊息及廣告使用專屬網址：**
+
+| 分享位置 | 建議網址 |
+|---|---|
+| Facebook | `https://crowss199.github.io/sean0226/?utm_source=facebook&utm_medium=social` |
+| Instagram | `https://crowss199.github.io/sean0226/?utm_source=instagram&utm_medium=social` |
+| LINE | `https://crowss199.github.io/sean0226/?utm_source=line&utm_medium=chat` |
+| 蝦皮聊聊／其他網站 | 將 `utm_source` 改成相應來源名稱 |
+
+瀏覽器提供的 `document.referrer` 可能因隱私設定、App 內建瀏覽器或來源網站策略而空白或只提供網域；這時會記為「直接／未知」，或以分享連結的 UTM 標記辨識。瀏覽器參照來源通常只提供網域，不保證能知道使用者原本所在的完整頁面。詳見 MDN 對 [Document.referrer](https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer) 及 [Referrer-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy) 的說明。
