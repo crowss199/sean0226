@@ -14,7 +14,8 @@ const CONFIG = {
     FAQ: 'FAQ',
     CONTACT: 'Contact',
     MESSAGES: 'Messages',
-    SUBSCRIBERS: 'EmailSubscribers'
+    SUBSCRIBERS: 'EmailSubscribers',
+    TRAFFIC: 'Traffic'
   },
   HEADERS: {
     Products: ['barcode', 'name', 'category', 'price', 'stock', 'image', 'active', 'mallUrl', 'image2', 'image3', 'image4', 'image5', 'image6', 'shopeeUrl'],
@@ -24,7 +25,8 @@ const CONFIG = {
     FAQ: ['active', 'sortOrder', 'question', 'answer'],
     Contact: ['active', 'sortOrder', 'label', 'value', 'url'],
     Messages: ['createdAt', 'name', 'email', 'message', 'recipient', 'status'],
-    EmailSubscribers: ['subscribedAt', 'email', 'consent', 'source', 'status']
+    EmailSubscribers: ['subscribedAt', 'email', 'consent', 'source', 'status'],
+    Traffic: ['date', 'views', 'updatedAt']
   }
 };
 
@@ -65,7 +67,6 @@ function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || '';
   const prefix = (e && e.parameter && e.parameter.prefix) || '';
   const output = data => {
-    // JSONP 成功與錯誤都使用同一種回應，讓官網能顯示實際錯誤原因。
     if (prefix && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(prefix)) {
       return ContentService.createTextOutput(prefix + '(' + JSON.stringify(data) + ');')
         .setMimeType(ContentService.MimeType.JAVASCRIPT);
@@ -79,12 +80,77 @@ function doGet(e) {
       result = { success: true, products: getProducts_() };
     } else if (action === 'siteContent') {
       result = { success: true, ...getSiteContent_() };
+    } else if (action === 'trackVisit') {
+      result = { success: true, ...recordTrafficVisit_() };
+    } else if (action === 'trafficStats') {
+      result = { success: true, ...getTrafficStats_() };
     } else {
       return output({ success: false, message: '不支援的資料讀取項目：' + action });
     }
     return output(result);
   } catch (err) {
     return output({ success: false, message: err.message || '讀取資料失敗' });
+  }
+}
+
+
+/**
+ * 簡易流量計數：只統計每日瀏覽次數，不保存 IP、Email 或其他個人資料。
+ * 前端會以 sessionStorage 避免同一分頁工作階段重複計數。
+ */
+function getTrafficSheet_() {
+  const ss = getSpreadsheet_();
+  return ensureHeadersSheet_(ss, CONFIG.SHEETS.TRAFFIC, CONFIG.HEADERS.Traffic);
+}
+
+function getTrafficStats_() {
+  const sheet = getTrafficSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { totalViews: 0, todayViews: 0 };
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, 2).getDisplayValues();
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  let totalViews = 0;
+  let todayViews = 0;
+  rows.forEach(row => {
+    const date = String(row[0] || '').trim();
+    const views = Math.max(0, Number(row[1]) || 0);
+    totalViews += views;
+    if (date === today) todayViews += views;
+  });
+  return { totalViews: totalViews, todayViews: todayViews };
+}
+
+function recordTrafficVisit_() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getTrafficSheet_();
+    const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+    const updatedAt = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+    const lastRow = sheet.getLastRow();
+    let rowNumber = 0;
+
+    if (lastRow >= 2) {
+      const dates = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+      for (let i = 0; i < dates.length; i++) {
+        if (String(dates[i][0] || '').trim() === today) {
+          rowNumber = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (rowNumber) {
+      const currentViews = Math.max(0, Number(sheet.getRange(rowNumber, 2).getValue()) || 0);
+      sheet.getRange(rowNumber, 2, 1, 2).setValues([[currentViews + 1, updatedAt]]);
+    } else {
+      sheet.appendRow([today, 1, updatedAt]);
+    }
+
+    return getTrafficStats_();
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -396,6 +462,7 @@ function logProductManagementUrl() {
   ensureHeadersSheet_(ss, CONFIG.SHEETS.CONTACT, CONFIG.HEADERS.Contact);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.MESSAGES, CONFIG.HEADERS.Messages);
   ensureHeadersSheet_(ss, CONFIG.SHEETS.SUBSCRIBERS, CONFIG.HEADERS.EmailSubscribers);
+  ensureHeadersSheet_(ss, CONFIG.SHEETS.TRAFFIC, CONFIG.HEADERS.Traffic);
 
   Logger.log('商品管理工作表：' + ss.getUrl() + '#gid=' + sheet.getSheetId());
   Logger.log('公告管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.ANNOUNCEMENTS).getSheetId());
@@ -403,6 +470,7 @@ function logProductManagementUrl() {
   Logger.log('聯絡方式管理工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.CONTACT).getSheetId());
   Logger.log('買家留言紀錄工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.MESSAGES).getSheetId());
   Logger.log('Email 訂閱名單工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.SUBSCRIBERS).getSheetId());
+  Logger.log('官網流量統計工作表：' + ss.getUrl() + '#gid=' + ss.getSheetByName(CONFIG.SHEETS.TRAFFIC).getSheetId());
   return ss.getUrl();
 }
 
